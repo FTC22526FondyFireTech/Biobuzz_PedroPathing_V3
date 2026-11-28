@@ -13,7 +13,7 @@ public class FieldConstants {
     public final static double robotArmLengthAdder = 6;
     public final static double robotWidth = 18;
 
-    public final static double flowerApproachClearance = 15;
+    public final static double flowerApproachClearance = 18;
     public static double loadZoneYLength = 24;
     public static double loadZoneXWidth = 12;
     public static double redLoadZoneYStart = 96;
@@ -80,6 +80,10 @@ public class FieldConstants {
     public static Pose scoringWallFlowerApproachControlPointPose = factory.of(55, 114, 0);
 
     public static Pose scoringWallFlowerSecondShootControlPointPose = factory.of(46, 97, 0);
+
+    // Raised Hive Extended Shoot2 Control Points:
+    public static Pose raisedHiveShoot2ControlPointPose1 = factory.of(11, 122, 0);
+    public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(61, 89, 0);
 
     //Control Points for path from alliance wall to scoring wall
     private final Pose point2Control1 = factory.of(28, 65, 0);

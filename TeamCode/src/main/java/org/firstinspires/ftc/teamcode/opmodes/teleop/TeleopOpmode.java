@@ -140,6 +140,13 @@ public class TeleopOpmode extends CommandOpMode {
                                 intake.toggleArmPositionCommand()),
                         Collections.emptyList()));
 
+        driverGamepad.getGamepadButton(GamepadKeys.Button.X)
+                .whileHeld(Commands.sequence(
+                        intake.armDownCommand(),
+                        Commands.waitMillis(250),
+                        intake.armFlowerCommand(),
+                        Commands.waitMillis(250)));
+
         // driver: right bumper should be start shooter
         driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whileHeld(
@@ -187,16 +194,16 @@ public class TeleopOpmode extends CommandOpMode {
                                         Collections.emptyList()));
 
 
-        driverGamepad.getGamepadButton(
-                        GamepadKeys.Button.X)
-                .whenPressed(
-                        Commands.sequence(
-                                Commands.parallel(
-                                        nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
-                                Commands.waitMillis(1000),
-                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
-                                Commands.waitMillis(1000),
-                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand())));
+//        driverGamepad.getGamepadButton(
+//                        GamepadKeys.Button.X)
+//                .whenPressed(
+//                        Commands.sequence(
+//                                Commands.parallel(
+//                                        nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
+//                                Commands.waitMillis(1000),
+//                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
+//                                Commands.waitMillis(1000),
+//                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand())));
 
 
         double rpmChange = 10;

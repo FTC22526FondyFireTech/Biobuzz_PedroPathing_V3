@@ -32,8 +32,9 @@ public class AutoCommands {
                 //pss.setTargetRPMCommand(startShootRPM),
                 pss.runPollenShooterAtVelocityCommand(),
                 new WaitUntilCommand(pss::pollenShooterAtSpeed),
+                new WaitCommand(500),
                 pss.shootPollenCommand(),
-                new WaitCommand(2000),
+                new WaitCommand(3000),
                 pss.holdPollenCommand(),
                 pss.stopPollenShooterCommand());
     }

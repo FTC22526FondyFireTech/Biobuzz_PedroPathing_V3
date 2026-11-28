@@ -17,7 +17,9 @@ public class IntakeSubsystem extends SubsystemBase {
 
     public static double upPosition = 0.05;
     public static double noNectarPosition = .3;
-    public static double downPosition = .4; // .5
+    public static double downPosition = .45;
+
+    public static double flowerDownPosition = .4;
     public Motor intakeMotor;
     private MotorSimulator intakeMotorSim;
     private boolean direction;
@@ -140,6 +142,12 @@ public class IntakeSubsystem extends SubsystemBase {
         if (!Configurables.doSimulation)
             return Commands.runOnce(() -> positionArm(upPosition));
         else return Commands.runOnce(() -> armTargetPosition = upPosition);
+    }
+
+    public Command armFlowerCommand() {
+        if (!Configurables.doSimulation)
+            return Commands.runOnce(() -> positionArm(flowerDownPosition));
+        else return Commands.runOnce(() -> armTargetPosition = flowerDownPosition);
     }
 
     public Command toggleArmPositionCommand() {

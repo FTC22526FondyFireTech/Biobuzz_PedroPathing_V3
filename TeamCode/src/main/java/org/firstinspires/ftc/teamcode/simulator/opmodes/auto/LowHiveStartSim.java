@@ -51,15 +51,14 @@ public class LowHiveStartSim extends CommandOpMode {
     private NectarShooterSubsystem nss;
     private IntakeSubsystem intake;
 
-    private VisionSubsysytem vss;
+    //   private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, secondShootPose, parkControlPointPose, parkPose;
-    private Path parkPath, approachFlowerPath, pickupFlowerPath, moveForSecondShootPath, parkAfterSecondShootPath;
+    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose, parkControlPointPose, parkPose;
+    private Path parkPath, approachFlowerPath, pickupFlowerPath,retractFlowerPickupPath, moveForSecondShootPath, parkAfterSecondShootPath;
     private AutoCommandsSim acSim;
 
     private AutoCommandsSim ac;
-
 
 
     private ElapsedTime autoTimer;
@@ -93,7 +92,7 @@ public class LowHiveStartSim extends CommandOpMode {
         driveSim = new MecanumDriveSubsystemSimulation(this);
 
 
-        vss = new VisionSubsysytem(this);
+        // vss = new VisionSubsysytem(this);
 
         pss = new PollenShooterSubsystem(this.hardwareMap);
 
@@ -111,7 +110,8 @@ public class LowHiveStartSim extends CommandOpMode {
         startPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
         flowerApproachPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, GlobalData.isBlueAlliance());
         flowerPickupPose = forAlliance(FieldConstants.scoringWallFlowerPickupPose, GlobalData.isBlueAlliance());
-        secondShootPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, GlobalData.isBlueAlliance());
+        flowerPickupRetractPose = forAlliance(FieldConstants.scoringWallFlowerPickupRetractPose, GlobalData.isBlueAlliance());
+        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
         parkPose = forAlliance(FieldConstants.redScoringParkPose, GlobalData.isBlueAlliance());
 
 
@@ -160,7 +160,7 @@ public class LowHiveStartSim extends CommandOpMode {
                 Commands.sequence(
 
                         Commands.waitMillis(1000),
-                       // Commands.runOnce(()->Configurables.hiveRaisedSim=true),
+                        // Commands.runOnce(()->Configurables.hiveRaisedSim=true),
 
                         Commands.defer(() -> new ConditionalCommand(
                                         Commands.sequence(
@@ -181,21 +181,28 @@ public class LowHiveStartSim extends CommandOpMode {
                                 Collections.emptyList()));
     }
 
-
     public Command pickup() {
         return Commands.sequence(
                 Commands.parallel(
+                        checkSequenceStepCommand(),
                         new FollowPathCommand(follower, approachFlowerPath),
                         intake.runIntakeCommand(),
                         intake.armDownCommand()),
-                // checkSequenceStepCommand(),
-                new WaitCommand(1000),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(0.25),
-                new WaitCommand(1500),
-                // checkSequenceStepCommand(),
-                new FollowPathCommand(follower, approachFlowerPath),
-                new WaitCommand(250));
-
+                checkSequenceStepCommand(),
+                new WaitCommand(100),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                checkSequenceStepCommand());
     }
 
     public Command park() {
@@ -208,18 +215,18 @@ public class LowHiveStartSim extends CommandOpMode {
 
     public Command moveForSecondShoot() {
         return Commands.sequence(
-                new FollowPathCommand(follower, moveForSecondShootPath,false),
-                  checkSequenceStepCommand(),
+                new FollowPathCommand(follower, moveForSecondShootPath, false),
+                checkSequenceStepCommand(),
                 Commands.parallel(
                         intake.stopIntakeCommand(),
                         intake.armUpCommand()),
                 checkSequenceStepCommand(),
                 // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
                 // would override the align command's turn. Release the hold first.
-              //  Commands.waitUntil(()->!follower.isBusy()),
-                Commands.runOnce(() -> follower.stop()),
-                Commands.defer(() -> new AlignToPoseCommandSim(driveSim).asProxy(),
-                        Collections.emptyList()));
+                //  Commands.waitUntil(()->!follower.isBusy()),
+                Commands.runOnce(() -> follower.stop()));
+//                Commands.defer(() -> new AlignToPoseCommandSim(driveSim).asProxy(),
+//                        Collections.emptyList()));
 
     }
 
@@ -254,7 +261,6 @@ public class LowHiveStartSim extends CommandOpMode {
                 distancetoTarget = getDistanceToTarget(GlobalData.getActiveHiveTargetPose(), driveSim.getOdometry().getRobotPose());
 
 
-
                 telemetryM.addData("Auto Timer", autoTimer.seconds());
                 telemetryM.addData("Follower Is Busy", follower.isBusy());
                 telemetryM.addData("Shooting", pss.shooterServoTargetPosition == PollenShooterSubsystem.shootPosition);
@@ -275,7 +281,8 @@ public class LowHiveStartSim extends CommandOpMode {
         parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
         approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
-        moveForSecondShootPath = PedroPaths.curve(flowerPickupPose, secondShootPose);
+        retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
+        moveForSecondShootPath = PedroPaths.line(flowerPickupPose, secondShootPose);
         parkAfterSecondShootPath = PedroPaths.line(secondShootPose, parkPose);
 
     }

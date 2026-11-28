@@ -5,6 +5,12 @@ import com.bylazar.configurables.annotations.Configurable;
 @Configurable
 public class Configurables {
 
+    public static double flowerPickupRate = 0.25;
+    public static double flowerRetractRate = 0.75;
+    public static long flowerPickupTimeout = 1500;
+    public static long flowerPickupWait = 250;
+
+
     //Telemetry
     public static boolean showPoseTelemetry = false;
     public static boolean showEncoderTelemetry = false;
@@ -19,7 +25,7 @@ public class Configurables {
     public static boolean showVisionTelemetry = false;
     public static boolean showDriveTelemetry = false;
 
-    public static boolean doSimulation = false;
+    public static boolean doSimulation = true;
 
     public static boolean hiveHasFallenSim = false;
 

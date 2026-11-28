@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PollenShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsysytem;
 import org.firstinspires.ftc.teamcode.utils.AutoCommands;
+import org.firstinspires.ftc.teamcode.utils.Configurables;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.FieldConstants;
 import org.firstinspires.ftc.teamcode.utils.GetRPMFromDistance;
@@ -53,10 +54,8 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
     private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, secondShootPose, altSecondShootPose,
-            altControlPointPose,
-            parkControlPointPose, parkPose;
-    private Path parkPath, approachFlowerPath, pickupFlowerPath, moveForSecondShootPath, altMoveForSecondShootPath, parkAfterSecondShootPath;
+    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose, parkControlPointPose, parkPose;
+    private Path parkPath, approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, moveForSecondShootPath, parkAfterSecondShootPath;
     private AutoCommands ac;
     private GetRPMFromDistance getPollenTargetRPMFromDistance;
     private ElapsedTime autoTimer;
@@ -107,18 +106,14 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
         startPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
         flowerApproachPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, GlobalData.isBlueAlliance());
         flowerPickupPose = forAlliance(FieldConstants.scoringWallFlowerPickupPose, GlobalData.isBlueAlliance());
-        secondShootPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, GlobalData.isBlueAlliance());
-        altSecondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
+        flowerPickupRetractPose = forAlliance(FieldConstants.scoringWallFlowerPickupRetractPose, GlobalData.isBlueAlliance());
+        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
         parkPose = forAlliance(FieldConstants.redScoringParkPose, GlobalData.isBlueAlliance());
 
 
         controlPointPose = GlobalData.isBlueAlliance()
                 ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerApproachControlPointPose)
                 : FieldConstants.scoringWallFlowerApproachControlPointPose;
-
-        altControlPointPose = GlobalData.isBlueAlliance()
-                ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerSecondShootControlPointPose)
-                : FieldConstants.scoringWallFlowerSecondShootControlPointPose;
 
         parkControlPointPose = GlobalData.isBlueAlliance()
                 ? FieldConstants.toBlueXY(FieldConstants.lowHiveStartControlPointPose)
@@ -186,20 +181,27 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
     public Command pickup() {
         return Commands.sequence(
                 Commands.parallel(
+                        checkSequenceStepCommand(),
                         new FollowPathCommand(follower, approachFlowerPath),
                         intake.runIntakeCommand(),
                         intake.armDownCommand()),
-                //checkSequenceStepCommand(),
-                new WaitCommand(500),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(0.25).withTimeout(1000),
-                new WaitCommand(1500),
-                // checkSequenceStepCommand(),
-                new FollowPathCommand(follower,  altMoveForSecondShootPath),
-                new WaitCommand(250),
-                intake.armUpCommand(),
-                intake.stopIntakeCommand());
-
+                checkSequenceStepCommand(),
+                new WaitCommand(100),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new WaitCommand(Configurables.flowerPickupWait),
+                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                checkSequenceStepCommand());
     }
+
 
     public Command park() {
         return new FollowPathCommand(follower, parkPath, false);
@@ -211,7 +213,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
     public Command moveForSecondShoot() {
         return Commands.sequence(
-                new FollowPathCommand(follower, altMoveForSecondShootPath),
+                new FollowPathCommand(follower, moveForSecondShootPath),
                 Commands.parallel(
                         intake.stopIntakeCommand(),
                         intake.armUpCommand()),
@@ -267,12 +269,12 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
     }
 
     public void buildPaths() {
-        parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
+       parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
         approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
-        //moveForSecondShootPath = PedroPaths.line(flowerPickupPose, secondShootPose);
-        altMoveForSecondShootPath = PedroPaths.curve(flowerPickupPose, altControlPointPose, altSecondShootPose);
-        parkAfterSecondShootPath = PedroPaths.curve(altSecondShootPose, parkControlPointPose, parkPose);
+        retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
+        moveForSecondShootPath = PedroPaths.line(flowerPickupPose, secondShootPose);
+        parkAfterSecondShootPath = PedroPaths.line(secondShootPose, parkPose);
 
     }
 

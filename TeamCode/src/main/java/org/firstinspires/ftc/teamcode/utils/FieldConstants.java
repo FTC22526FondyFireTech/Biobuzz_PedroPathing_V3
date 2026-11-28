@@ -68,7 +68,12 @@ public class FieldConstants {
             factory.of(scoringWallFlowerPose.x(),
                     fieldLength  - robotArmLengthAdder - flowerApproachClearance,
                     Math.PI / 2);
-    //robotLength / 2
+
+    public static Pose scoringWallFlowerPickupRetractPose =
+            factory.of(scoringWallFlowerPose.x(),
+                    fieldLength  - robotArmLengthAdder,
+                    Math.PI / 2);
+
 
 
     //Shoot poses
@@ -100,6 +105,10 @@ public class FieldConstants {
                     Math.PI);
     public static Pose redAllianceWallFlowerPickupPose =
             factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder,
+                    redAllianceWallFlowerPose.y(),
+                    Math.PI);
+    public static Pose redAllianceWallFlowerPickupRetractPose =
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2,
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
 

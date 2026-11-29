@@ -39,6 +39,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
         return isRobotCentric;
     }
 
+    public double angleToTarget;
     private ElapsedTime et;
 
     public void setRobotCentric(boolean robotCentric) {
@@ -77,7 +78,13 @@ public class MecanumDriveSubsystem extends SubsystemBase {
         Drawing.sendPacket();
     }
 
+    public double getAngleToTarget(Pose targetPose, Pose robotPose) {
+        double tempRads = Math.PI + Math.atan2(targetPose.y() - robotPose.y(), targetPose.x() - robotPose.x());
+        return tempRads;
+    }
     public void setActiveHiveTargetPose() {
+        angleToTarget = getAngleToTarget(GlobalData.getActiveHiveTargetPose(), getPose());
+
 
         double x = follower.pose().x();
         double y = follower.pose().y();

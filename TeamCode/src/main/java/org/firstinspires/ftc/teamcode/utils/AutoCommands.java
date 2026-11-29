@@ -29,14 +29,24 @@ public class AutoCommands {
 
     public Command autoShootPollenCommand() {
         return Commands.sequence(
-                //pss.setTargetRPMCommand(startShootRPM),
-                pss.runPollenShooterAtVelocityCommand(),
-                new WaitUntilCommand(pss::pollenShooterAtSpeed),
-                new WaitCommand(500),
                 pss.shootPollenCommand(),
                 new WaitCommand(3000),
                 pss.holdPollenCommand(),
                 pss.stopPollenShooterCommand());
+    }
+
+    public Command autoSingleShootPollenCommand(){
+        return Commands.sequence(
+                singleShootFourPollenCommand(),
+                pss.stopPollenShooterCommand());
+    }
+
+    public Command singleShootFourPollenCommand() {
+        return Commands.sequence(
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand());
     }
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {

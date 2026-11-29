@@ -30,11 +30,14 @@ public class PollenShooterSubsystem extends SubsystemBase {
 
     public static double holdPosition = 0.45;
     public static double shootPosition = 0;
+    public static double justHoldPosition = 35;
+    public static double justClearPosition = .25;
     public double cpr;
     public MotorEx pollenShooterMotor;
     private MotorSimulator shooterMotorSim;
 
     public static long shootDelayms = 250;
+    public static long holdDelayms = 1000;
 
     private boolean direction;
     public PIDController pidController;
@@ -156,7 +159,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public void runPollenShooterAtVelocity() {
         if (!Configurables.doSimulation) {
             tst++;
-            pidout = pidController.calculate(getPollenShooterRPM(), targetRPM*motorToLoadRatio);
+            pidout = pidController.calculate(getPollenShooterRPM(), targetRPM * motorToLoadRatio);
             ff = ffRatio * targetRPM * motorToLoadRatio;
             pollenShooterMotor.set(ff + pidout);
         } else shooterMotorSim.setPower(ff + pidout);
@@ -234,16 +237,24 @@ public class PollenShooterSubsystem extends SubsystemBase {
         return Commands.runOnce(() -> positionPollenShooter(shootPosition));
     }
 
+    public Command justClearPollenCommand() {
+        return Commands.runOnce(() -> positionPollenShooter(justClearPosition));
+    }
+    public Command justHoldPollenCommand() {
+        return Commands.runOnce(() -> positionPollenShooter(justHoldPosition));
+    }
+
     public Command shootOnePollenCommand() {
         return Commands.sequence(
-                shootPollenCommand(),
+                justClearPollenCommand(),
                 Commands.waitMillis(shootDelayms),
-                holdPollenCommand());
+                justHoldPollenCommand(),
+                Commands.waitMillis(PollenShooterSubsystem.holdDelayms));
     }
+
 
     public Command holdPollenCommand() {
         return Commands.runOnce(() -> positionPollenShooter(holdPosition));
-
     }
 
     public double getPollenShooterServoPosition() {
@@ -271,8 +282,8 @@ public class PollenShooterSubsystem extends SubsystemBase {
         if (Configurables.showPollenDebug) {
             telemetryM.addData("PollenFF", ff);
             telemetryM.addData("PollenPID", pidout);
-            telemetryM.addData("PollenPct",pollenShooterMotor.get());
-            telemetryM.addData("PollenVelerr",getVelocityError());
+            telemetryM.addData("PollenPct", pollenShooterMotor.get());
+            telemetryM.addData("PollenVelerr", getVelocityError());
         }
     }
 }

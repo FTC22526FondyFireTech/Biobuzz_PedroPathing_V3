@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.utils.FieldConstants;
 import org.firstinspires.ftc.teamcode.utils.GlobalData;
 import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
-@Autonomous(name = "WallToPark", group = "Autonomous")
+@Autonomous(name = "Wall To Park", group = "Autonomous")
 public class WallToPark extends CommandOpMode {
 
     private Follower follower;

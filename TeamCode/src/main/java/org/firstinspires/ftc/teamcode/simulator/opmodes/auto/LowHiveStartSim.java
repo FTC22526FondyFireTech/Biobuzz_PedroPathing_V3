@@ -16,6 +16,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
+import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.simulator.SimulatorConstants;
 import org.firstinspires.ftc.teamcode.simulator.commands.AlignToPoseCommandSim;
 import org.firstinspires.ftc.teamcode.simulator.commands.AutoCommandsSim;
@@ -54,8 +55,9 @@ public class LowHiveStartSim extends CommandOpMode {
     //   private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose, parkControlPointPose, parkPose;
-    private Path parkPath, approachFlowerPath, pickupFlowerPath,retractFlowerPickupPath, moveForSecondShootPath, parkAfterSecondShootPath;
+    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose,  controlPointPoseSecondShoot2,
+            parkControlPointPose, parkPose;
+    private Path parkPath, approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, moveForSecondShootPath, parkAfterSecondShootPath;
     private AutoCommandsSim acSim;
 
     private AutoCommandsSim ac;
@@ -111,8 +113,9 @@ public class LowHiveStartSim extends CommandOpMode {
         flowerApproachPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, GlobalData.isBlueAlliance());
         flowerPickupPose = forAlliance(FieldConstants.scoringWallFlowerPickupPose, GlobalData.isBlueAlliance());
         flowerPickupRetractPose = forAlliance(FieldConstants.scoringWallFlowerPickupRetractPose, GlobalData.isBlueAlliance());
-        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, GlobalData.isBlueAlliance());
+        secondShootPose = startPose;
         parkPose = forAlliance(FieldConstants.redScoringParkPose, GlobalData.isBlueAlliance());
+        controlPointPoseSecondShoot2 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose2, GlobalData.isBlueAlliance());
 
 
         controlPointPose = GlobalData.isBlueAlliance()
@@ -215,18 +218,20 @@ public class LowHiveStartSim extends CommandOpMode {
 
     public Command moveForSecondShoot() {
         return Commands.sequence(
-                new FollowPathCommand(follower, moveForSecondShootPath, false),
-                checkSequenceStepCommand(),
                 Commands.parallel(
+                        new FollowPathCommand(follower, moveForSecondShootPath, false).setGlobalMaxPower(.5).withTimeout(1500),
+                        checkSequenceStepCommand(),
                         intake.stopIntakeCommand(),
                         intake.armUpCommand()),
                 checkSequenceStepCommand(),
                 // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
                 // would override the align command's turn. Release the hold first.
                 //  Commands.waitUntil(()->!follower.isBusy()),
-                Commands.runOnce(() -> follower.stop()));
-//                Commands.defer(() -> new AlignToPoseCommandSim(driveSim).asProxy(),
-//                        Collections.emptyList()));
+                Commands.runOnce(() -> follower.stop()),
+                Commands.waitMillis(500),
+                Commands.defer(() ->
+                                new TurnToCommand(follower, driveSim.angleToTarget),
+                        Collections.emptyList()));
 
     }
 
@@ -279,11 +284,11 @@ public class LowHiveStartSim extends CommandOpMode {
 
     public void buildPaths() {
         parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
+        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose,controlPointPose, startPose);
         approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
-        moveForSecondShootPath = PedroPaths.line(flowerPickupPose, secondShootPose);
-        parkAfterSecondShootPath = PedroPaths.line(secondShootPose, parkPose);
+        parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
 
     }
 

@@ -12,11 +12,12 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Commands;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.commands.AlignToPoseCommand;
 import org.firstinspires.ftc.teamcode.commands.CheckIfOdometryZoneTagsSeen;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
+import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
@@ -162,12 +163,21 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                         Commands.defer(() -> new ConditionalCommand(
                                         Commands.sequence(
                                                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoShootRPM),
-                                                shoot(),
+                                                pss.runPollenShooterAtVelocityCommand(),
+                                                new WaitUntilCommand(pss::pollenShooterAtSpeed),
+                                                new WaitCommand(500),
+                                                Commands.parallel(
+                                                        shoot(),
+                                                        Commands.sequence(
+                                                                Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
+                                                                intake.runIntakeSlowCommand())),
                                                 checkSequenceStepCommand(),
                                                 pickup(),
-                                                //checkSequenceStepCommand(),
                                                 moveForSecondShoot(),
                                                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoSecondShootRPM),
+                                                pss.runPollenShooterAtVelocityCommand(),
+                                                new WaitUntilCommand(pss::pollenShooterAtSpeed),
+                                                new WaitCommand(500),
                                                 shoot(),
                                                 checkSequenceStepCommand(),
                                                 parkAfterSecondShoot(),
@@ -221,7 +231,9 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                 // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
                 // would override the align command's turn. Release the hold first.
                 Commands.runOnce(() -> follower.stop()),
-                Commands.defer(() -> new AlignToPoseCommand(drive).asProxy(),
+                Commands.waitMillis(500),
+                Commands.defer(() ->
+                                new TurnToCommand(follower, drive.angleToTarget),
                         Collections.emptyList()));
 
     }
@@ -269,13 +281,12 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
     }
 
     public void buildPaths() {
-       parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
+        parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
+        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose,controlPointPose, startPose);
         approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
-        moveForSecondShootPath = PedroPaths.line(flowerPickupPose, secondShootPose);
-        parkAfterSecondShootPath = PedroPaths.line(secondShootPose, parkPose);
-
+        parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
     }
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {

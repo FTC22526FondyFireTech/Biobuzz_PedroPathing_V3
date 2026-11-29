@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Commands;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.AlignToPoseCommand;
@@ -150,11 +151,14 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         return Commands.sequence(
 
                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoShootRPM),
+                pss.runPollenShooterAtVelocityCommand(),
+                new WaitUntilCommand(pss::pollenShooterAtSpeed),
+                new WaitCommand(500),
                 Commands.parallel(
                         shoot(),
                         Commands.sequence(
-                                Commands.waitMillis(1000),
-                                intake.runIntakeCommand())),
+                                Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
+                                intake.runIntakeSlowCommand())),
 
                 new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(7000),
 

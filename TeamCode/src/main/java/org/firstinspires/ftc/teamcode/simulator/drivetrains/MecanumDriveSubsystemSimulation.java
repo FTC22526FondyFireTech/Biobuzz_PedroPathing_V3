@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.simulator.drivetrains;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -48,6 +49,8 @@ public class MecanumDriveSubsystemSimulation extends SubsystemBase {
 
     private int tstcnt;
     OpMode opMode;
+
+    public double angleToTarget;
 
     ElapsedTime et;
 //
@@ -141,7 +144,15 @@ public class MecanumDriveSubsystemSimulation extends SubsystemBase {
 
     }
 
+    public double getAngleToTarget(Pose targetPose, Pose robotPose) {
+        double tempRads = Math.PI + Math.atan2(targetPose.y() - robotPose.y(), targetPose.x() - robotPose.x());
+        return tempRads;
+    }
+
     public void setActiveHiveTargetPose() {
+
+        angleToTarget = getAngleToTarget(GlobalData.getActiveHiveTargetPose(), odometry.getRobotPose());
+
 
         double x = odometry.getRobotPose().x();
         double y = odometry.getRobotPose().y();

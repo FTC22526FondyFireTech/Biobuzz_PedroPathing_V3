@@ -63,7 +63,7 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
     private Pose startPose, flowerApproachPose, controlPointPose, flowerPickupPose, flowerPickupRetractPose, parkPose, parkControlPointPose, parkPoseFromStart, secondShootPose,
             controlPointPoseSecondShoot1,
             controlPointPoseSecondShoot2;
-    private Path approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, retractFlowerPath,
+    private Path approachFlowerPath, pickupFlowerPath ,retractFlowerPickupPath, retractFlowerPath,
             returnToStart, parkFromStartPath, moveToSecondShootPath, parkAfterSecondShootPath;
 
 
@@ -155,7 +155,11 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
         return Commands.sequence(
 
                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoShootRPM),
-                shoot(),
+                Commands.parallel(
+                        shoot(),
+                        Commands.sequence(
+                                Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
+                                intake.runIntakeSlowCommand())),
                 Commands.waitMillis(2000),//check hive fallen
                 pickup(),
                 Commands.defer(() -> new ConditionalCommand(
@@ -215,7 +219,6 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
 
 
     public Command moveForMissedShoot() {
-
         return Commands.sequence(
                 new FollowPathCommand(follower, returnToStart, true),
                 Commands.parallel(

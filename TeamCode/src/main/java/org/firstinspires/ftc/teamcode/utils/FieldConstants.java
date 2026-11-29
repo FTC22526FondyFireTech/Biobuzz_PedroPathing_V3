@@ -14,6 +14,8 @@ public class FieldConstants {
     public final static double robotWidth = 18;
 
     public final static double flowerApproachClearance = 18;
+
+    public final static double flowerPickupRetractDistance = 5;
     public static double loadZoneYLength = 24;
     public static double loadZoneXWidth = 12;
     public static double redLoadZoneYStart = 96;
@@ -32,13 +34,17 @@ public class FieldConstants {
                     robotLength / 2,
                     1.5 * Math.PI);
     public static Pose redScoringCornerStartPose =
-            factory.of(12, 133, Math.PI /2);
+            factory.of(12, 133, Math.PI / 2);
 
 
     //Park poses
     public static Pose redScoringParkPose =
             factory.of(loadZoneXWidth,
                     redLoadZoneYStart + loadZoneYLength,
+                    Math.PI / 2);
+    public static Pose redScoringLongParkPose =
+            factory.of(loadZoneXWidth,
+                    redLoadZoneYStart,
                     Math.PI / 2);
     public static Pose redAudienceParkPose =
             factory.of(loadZoneXWidth,
@@ -66,37 +72,25 @@ public class FieldConstants {
 
     public static Pose scoringWallFlowerApproachPose =
             factory.of(scoringWallFlowerPose.x(),
-                    fieldLength  - robotArmLengthAdder - flowerApproachClearance,
+                    fieldLength - robotLength / 2 - robotArmLengthAdder - flowerApproachClearance,
                     Math.PI / 2);
 
     public static Pose scoringWallFlowerPickupRetractPose =
             factory.of(scoringWallFlowerPose.x(),
-                    fieldLength  - robotArmLengthAdder,
+                    fieldLength - robotLength / 2 - robotArmLengthAdder - flowerPickupRetractDistance,
                     Math.PI / 2);
-
 
 
     //Shoot poses
 
-    public static Pose redScoringSecondShootPose =
-            factory.of(scoringWallFlowerPose.x(),//48
-                    fieldLength - robotLength / 2 - robotArmLengthAdder - flowerApproachClearance,//117
-                    Math.toRadians(105));
     public static Pose scoringWallFlowerApproachControlPointPose = factory.of(55, 114, 0);
-
-    public static Pose scoringWallFlowerSecondShootControlPointPose = factory.of(46, 97, 0);
 
     // Raised Hive Extended Shoot2 Control Points:
     public static Pose raisedHiveShoot2ControlPointPose1 = factory.of(11, 122, 0);
     public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(61, 89, 0);
 
-    //Control Points for path from alliance wall to scoring wall
-    private final Pose point2Control1 = factory.of(28, 65, 0);
-    private final Pose point2Control2 = factory.of(29.6127, 107.7505, 0);
-    private final Pose point2Control3 = factory.of(60, 112, 0);
 
     public static final Pose redAllianceParkfromStartControlPointPose = factory.of(20, 70, 0);
-    public static final Pose redSecondMoveToShootControlPointPose = factory.of(22, 115, 0);
     public static final Pose lowHiveStartControlPointPose = factory.of(53, 108, 0);
 
     public static Pose redAllianceWallFlowerApproachPose =

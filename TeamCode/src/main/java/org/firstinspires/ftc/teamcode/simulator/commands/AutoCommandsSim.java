@@ -26,7 +26,6 @@ public class AutoCommandsSim {
     }
 
     public Command autoShootPollenCommand() {
-
         return Commands.sequence(
                 pss.runPollenShooterAtVelocityCommand(),
                 new WaitUntilCommand(pss::pollenShooterAtSpeed),
@@ -36,6 +35,21 @@ public class AutoCommandsSim {
                 pss.stopPollenShooterCommand());
     }
 
+    public Command singleShootFourPollenCommand() {
+        return Commands.sequence(
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand(),
+                pss.shootOnePollenCommand());
+    }
+    public Command autoSingleShootPollenCommand(){
+        return Commands.sequence(
+                pss.runPollenShooterAtVelocityCommand(),
+                new WaitUntilCommand(pss::pollenShooterAtSpeed),
+                new WaitCommand(500),
+                singleShootFourPollenCommand(),
+                pss.stopPollenShooterCommand());
+    }
 
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {
@@ -49,27 +63,6 @@ public class AutoCommandsSim {
     }
 
 
-    public Command pollenShootUsingDistanceCommand() {
-
-        return Commands.sequence(
-                pss.runPollenShooterAtVelocityCommand(),
-                new WaitUntilCommand(pss::pollenShooterAtSpeed),
-                pss.shootPollenCommand(),
-                new WaitCommand(2000),
-                pss.holdPollenCommand(),
-                pss.stopPollenShooterCommand());
-    }
-
-    public Command nectarShootUsingDistanceCommand() {
-        return Commands.sequence(
-                nss.setTargetRPMCommand(nss.getTargetRPMFromDistance(getDistanceFromOdometry())),
-                nss.runNectarShooterAtVelocityCommand(),
-                new WaitUntilCommand(nss::nectarShooterAtSpeed),
-                nss.shootNectarCommand(),
-                new WaitCommand(2000),
-                nss.holdNectarCommand(),
-                nss.stopNectarShooterCommand());
-    }
 
 }
 

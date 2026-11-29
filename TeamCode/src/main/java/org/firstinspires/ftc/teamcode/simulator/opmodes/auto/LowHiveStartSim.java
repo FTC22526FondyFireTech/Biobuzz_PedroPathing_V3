@@ -6,7 +6,6 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -18,13 +17,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.simulator.SimulatorConstants;
-import org.firstinspires.ftc.teamcode.simulator.commands.AlignToPoseCommandSim;
 import org.firstinspires.ftc.teamcode.simulator.commands.AutoCommandsSim;
 import org.firstinspires.ftc.teamcode.simulator.drivetrains.MecanumDriveSubsystemSimulation;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PollenShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.VisionSubsysytem;
 import org.firstinspires.ftc.teamcode.utils.Configurables;
 import org.firstinspires.ftc.teamcode.utils.FieldConstants;
 import org.firstinspires.ftc.teamcode.utils.GlobalData;
@@ -55,9 +52,10 @@ public class LowHiveStartSim extends CommandOpMode {
     //   private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, controlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose,  controlPointPoseSecondShoot2,
+    private Pose startPose, scoringWallFlowerApproachControlPointPose, flowerApproachPose, flowerPickupPose, flowerPickupRetractPose, secondShootPose,  controlPointPoseSecondShoot2,
             parkControlPointPose, parkPose;
-    private Path parkPath, approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, moveForSecondShootPath, parkAfterSecondShootPath;
+    private Path parkPath, approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath,
+            moveForSecondShootPath, parkAfterSecondShootPath;
     private AutoCommandsSim acSim;
 
     private AutoCommandsSim ac;
@@ -118,7 +116,7 @@ public class LowHiveStartSim extends CommandOpMode {
         controlPointPoseSecondShoot2 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose2, GlobalData.isBlueAlliance());
 
 
-        controlPointPose = GlobalData.isBlueAlliance()
+        scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
                 ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerApproachControlPointPose)
                 : FieldConstants.scoringWallFlowerApproachControlPointPose;
 
@@ -238,10 +236,8 @@ public class LowHiveStartSim extends CommandOpMode {
 
     private Command shoot() {
         return Commands.sequence(
-
                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoShootRPM),
                 acSim.autoShootPollenCommand());
-
     }
 
 
@@ -284,8 +280,8 @@ public class LowHiveStartSim extends CommandOpMode {
 
     public void buildPaths() {
         parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
-        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose,controlPointPose, startPose);
-        approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
+        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose, scoringWallFlowerApproachControlPointPose, startPose);
+        approachFlowerPath = PedroPaths.curve(startPose, scoringWallFlowerApproachControlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);

@@ -59,11 +59,13 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
     private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, flowerApproachPose, controlPointPose, flowerPickupPose, flowerPickupRetractPose, parkPose, parkControlPointPose, parkPoseFromStart, secondShootPose,
+    private Pose startPose, flowerApproachPose,
+            parkFromStartControlPointPose, flowerPickupPose, flowerPickupRetractPose, parkPose,
+            secondShootIntermediatePose, parkControlPointPose, parkPoseFromStart, secondShootPose,
             controlPointPoseSecondShoot1,
-            controlPointPoseSecondShoot2;
+            scoringWallFlowerApproachControlPointPose;
     private Path approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, retractFlowerPath,
-            returnToStart, parkFromStartPath, moveToSecondShootPath, parkAfterSecondShootPath;
+            returnToStart, parkFromStartPath, moveToIntermediateSecondShootPath, moveToSecondShootPath, parkAfterSecondShootPath;
 
     private boolean isBlueAlliance;
 
@@ -97,22 +99,8 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         GlobalData.autoHasRun = true;
 
         autoTimer = new ElapsedTime();
-        startPose = forAlliance(FieldConstants.redAudienceHiHiveStartPose, isBlueAlliance);
-        flowerApproachPose = forAlliance(FieldConstants.redAllianceWallFlowerApproachPose, isBlueAlliance);
-        flowerPickupPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupPose, isBlueAlliance);
-        flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose, isBlueAlliance);
-        parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(14), GlobalData.isBlueAlliance());
-        parkPoseFromStart = forAlliance(FieldConstants.redAudienceParkPoseFromStart, isBlueAlliance);
 
-        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose.withX(64).withY(128), isBlueAlliance);
-        controlPointPose = forAlliance(FieldConstants.redAllianceParkfromStartControlPointPose, isBlueAlliance);
-        controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
-        controlPointPoseSecondShoot2 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose2, isBlueAlliance);
-
-        parkControlPointPose = GlobalData.isBlueAlliance()
-                ? FieldConstants.toBlueXY(FieldConstants.lowHiveStartControlPointPose)
-                : FieldConstants.lowHiveStartControlPointPose;
-
+        setPoses();
         // Only this line differs from PedroAutoSample.initialize() - everything below is
         // identical Follower/Path/FollowPathCommand usage.
 
@@ -165,9 +153,14 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                 pickup(),
                 Commands.defer(() -> new ConditionalCommand(
                                 Commands.sequence(
-                                        moveForSecondShoot(),
-                                        Commands.runOnce(() -> follower.stop()),
-                                        //new AlignToPoseCommand(drive),
+                                        Commands.parallel(
+                                                intake.stopIntakeCommand(),
+                                                intake.armUpCommand()),
+                                        Commands.waitMillis(500),
+                                        moveForIntermediateSecondShoot(),
+                                        Commands.waitMillis(500),
+                                        Commands.defer(() ->
+                                                buildAndRunSecondShootPathCommand(), Collections.emptyList()),
                                         shoot(),
                                         parkFromSecondShoot()),
                                 Commands.sequence(
@@ -221,10 +214,8 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                 new AlignToPoseCommand(drive));
     }
 
-    public Command moveForSecondShoot() {
-        return Commands.sequence(new FollowPathCommand(follower, moveToSecondShootPath, true), Commands.parallel(
-                intake.armUpCommand(),
-                intake.stopIntakeCommand()));
+    public Command moveForIntermediateSecondShoot() {
+        return new FollowPathCommand(follower, moveToIntermediateSecondShootPath, false);
     }
 
     private Command shoot() {
@@ -278,21 +269,58 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         reset();
     }
 
-    public void buildPaths() {
+    public void setPoses() {
+        startPose = forAlliance(FieldConstants.redAudienceHiHiveStartPose, isBlueAlliance);
+        flowerApproachPose = forAlliance(FieldConstants.redAllianceWallFlowerApproachPose, isBlueAlliance);
+        flowerPickupPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupPose, isBlueAlliance);
+        flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose, isBlueAlliance);
+        parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(14), GlobalData.isBlueAlliance());
+        parkPoseFromStart = forAlliance(FieldConstants.redAudienceParkPoseFromStart, isBlueAlliance);
+        secondShootIntermediatePose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
+        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, isBlueAlliance);
+        parkFromStartControlPointPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
 
+        controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
+        scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
+                ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerApproachControlPointPose)
+                : FieldConstants.scoringWallFlowerApproachControlPointPose;
+
+        parkControlPointPose = GlobalData.isBlueAlliance()
+                ? FieldConstants.toBlueXY(FieldConstants.lowHiveStartControlPointPose)
+                : FieldConstants.lowHiveStartControlPointPose;
+
+        parkControlPointPose = GlobalData.isBlueAlliance()
+                ? FieldConstants.toBlueXY(FieldConstants.lowHiveStartControlPointPose)
+                : FieldConstants.lowHiveStartControlPointPose;
+
+    }
+
+
+    public void buildPaths() {
         approachFlowerPath = PedroPaths.line(startPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPath = PedroPaths.line(flowerPickupPose, flowerApproachPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
-        parkFromStartPath = PedroPaths.curve(startPose, controlPointPose, parkPoseFromStart);
-        moveToSecondShootPath = PedroPaths.curve(flowerApproachPose,
+        parkFromStartPath = PedroPaths.curve(startPose, parkFromStartControlPointPose, parkPoseFromStart);
+        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose,
                 controlPointPoseSecondShoot1,
-                controlPointPoseSecondShoot2,
-                secondShootPose);
+                secondShootIntermediatePose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
+
+    }
+    public Pose getCurrentRobotPose() {
+        return drive.getPose();
     }
 
+    public Path buildSecondShootPath() {
+        return PedroPaths.curve(getCurrentRobotPose(), scoringWallFlowerApproachControlPointPose, secondShootPose);
+    }
+
+    public Command buildAndRunSecondShootPathCommand() {
+        Path temp = buildSecondShootPath();
+        return new FollowPathCommand(follower, temp).setGlobalMaxPower(.25);
+    }
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {
         double XDiff = targetPose.x() - robotPose.x();

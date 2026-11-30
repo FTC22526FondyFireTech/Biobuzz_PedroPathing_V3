@@ -25,7 +25,7 @@ public class Configurables {
     public static boolean showVisionTelemetry = false;
     public static boolean showDriveTelemetry = false;
 
-    public static boolean doSimulation = true;
+    public static boolean doSimulation = false;
 
     public static boolean hiveHasFallenSim = false;
 

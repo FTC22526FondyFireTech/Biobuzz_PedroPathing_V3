@@ -134,7 +134,15 @@ public class DeviceTestOpmode extends CommandOpMode {
                 .whileHeld(nss.jogNectarShooterCommand(.25));
 
         testGP1.getGamepadButton(GamepadKeys.Button.Y)
-                .whenPressed(pss.shootPollenCommand());
+                .whenPressed(
+                        Commands.sequence(
+                                pss.shootPollenCommand(),
+                                intake.runIntakeSlowCommand()))
+                .whenReleased(
+                        Commands.sequence(
+                                pss.holdPollenCommand(),
+                                intake.stopIntakeCommand()));
+
         testGP1.getGamepadButton(GamepadKeys.Button.X)
                 .whenPressed(nss.shootNectarCommand());
 

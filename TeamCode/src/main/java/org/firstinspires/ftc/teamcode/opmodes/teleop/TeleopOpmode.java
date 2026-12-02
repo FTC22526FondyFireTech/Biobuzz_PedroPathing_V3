@@ -52,20 +52,32 @@ public class TeleopOpmode extends CommandOpMode {
     PollenShooterSubsystem pss;
     NectarShooterSubsystem nss;
 
-    private Pose redResetOdometry =
-            new Pose(FieldConstants.robotWidth / 2,
-                    FieldConstants.fieldLength - FieldConstants.robotLength / 2,
-                    Math.PI / 2);
-    private Pose blueResetOdometry = new Pose(
-            FieldConstants.fieldWidth - FieldConstants.robotWidth / 2,
-            FieldConstants.robotLength / 2, -Math.PI / 2);
+
+    //For Red Alliance put robot in the red driver scoring side corner facing the blue driver side
+    private final Pose redResetOdometry =
+            new Pose(FieldConstants.robotLength / 2,
+                    FieldConstants.fieldLength - FieldConstants.robotWidth / 2,
+                    0);
+    //For Blue Alliance put robot in the blue driver audience side corner facing the blue driver side
+    private final Pose blueResetOdometry = new Pose(
+            FieldConstants.fieldWidth - FieldConstants.robotLength / 2,
+            FieldConstants.robotWidth / 2, 0);
 
     private Pose resetOdometry = Pose.zero();
 
     private Follower follower;
 
+
     static String f3(double v) {
         return String.format(Locale.US, "%.3f", v);
+    }
+
+    static String f1(double v) {
+        return String.format(Locale.US, "%.1f", v);
+    }
+
+    static String f0(double v) {
+        return String.format(Locale.US, "%.0f", v);
     }
 
     static String f3M2I(double v) {
@@ -77,14 +89,16 @@ public class TeleopOpmode extends CommandOpMode {
 
     @Override
     public void initialize() {
+
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
         telemetryM.update(telemetry);
 
         readCamera = new Timing.Timer(readMilliSecs, TimeUnit.MILLISECONDS);
+
         readCamera.start();
 
-
+//If starting in Teleop without alliance being set in Auto, force red alliance
         if (!GlobalData.isBlueAlliance() && !GlobalData.isRedAlliance())
             GlobalData.setRedAlliance();
 
@@ -92,6 +106,11 @@ public class TeleopOpmode extends CommandOpMode {
             resetOdometry = redResetOdometry;
         } else {
             resetOdometry = blueResetOdometry;
+        }
+        //If auto has been run, set robot pose to last known pose from auto
+        if (GlobalData.autoHasRun) {
+            drive.setPose(GlobalData.robotPose);
+            GlobalData.autoHasRun = false;
         }
 
         driverGamepad = new GamepadEx(gamepad1);
@@ -104,10 +123,6 @@ public class TeleopOpmode extends CommandOpMode {
                 () -> -driverGamepad.getLeftX(),
                 () -> driverGamepad.getRightX()));
 
-        if (GlobalData.autoHasRun) {
-            drive.setPose(GlobalData.robotPose);
-            GlobalData.autoHasRun = false;
-        }
         vss = new VisionSubsysytem(this);
 
         pss = new PollenShooterSubsystem(this.hardwareMap);
@@ -122,8 +137,8 @@ public class TeleopOpmode extends CommandOpMode {
                 .whileActiveOnce(GlobalData.toggleAllianceCommand());
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.START)
-                // .whileActiveOnce(drive.setPoseCommand(resetOdometry));
-                .whenPressed(drive.setPoseCommand(FieldConstants.redAudienceHiHiveStartPose));
+                .whileActiveOnce(drive.setPoseCommand(resetOdometry));
+        //  .whenPressed(drive.setPoseCommand(FieldConstants.redAudienceHiHiveStartPose));
 
         //Triggers
 
@@ -154,7 +169,7 @@ public class TeleopOpmode extends CommandOpMode {
                                 new AimAtLLTXCommand(drive,
                                         vss,
                                         () -> gamepad1.left_stick_y,
-                                        () -> -gamepad1.left_stick_x ),
+                                        () -> -gamepad1.left_stick_x),
                                 pss.runPollenShooterAtVelocityCommand(),
                                 nss.runNectarShooterAtVelocityCommand(),
                                 Commands.none()));
@@ -178,7 +193,7 @@ public class TeleopOpmode extends CommandOpMode {
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.B)
                 .whileHeld(Commands.defer(() ->
-                              new AlignToPoseCommand(drive),
+                                new AlignToPoseCommand(drive),
                         Collections.emptyList()));
 
 
@@ -233,13 +248,6 @@ public class TeleopOpmode extends CommandOpMode {
             double angle = 0;
             dist = getDistanceToTarget(GlobalData.getActiveHiveTargetPose(), drive.getPose());
             angle = getAngleToTarget(GlobalData.getActiveHiveTargetPose(), drive.getPose());
-//            telemetryM.addData("NectarTgtRPM", nss.getTargetRPM());
-//            telemetryM.addData("NectarActRPM", nss.getNectarShooterRPM());
-//
-//            telemetryM.addData("Target Distance Inches", dist);
-//            telemetryM.addData("Target Angle Degrees", angle);
-//            telemetryM.addData("Odometry Zone", GlobalData.getCurrentOdometryZone());
-//            telemetryM.addData("Vision Zone", vss.isInCurrentZone(vss.getFiducialResults()));
 
             if (Configurables.showDriveTelemetry)
                 drive.showTelemetry(telemetryM);
@@ -251,6 +259,24 @@ public class TeleopOpmode extends CommandOpMode {
                 intake.showTelemetry(telemetryM);
             if (Configurables.showVisionTelemetry)
                 vss.showTelemetry(telemetryM);
+
+            if (!Configurables.showDriveTelemetry && !Configurables.showPollenTelemetry && !Configurables.showNectarTelemetry
+                    && !Configurables.showIntakeTelemetry && !Configurables.showVisionTelemetry) {
+                if (GlobalData.isRedAlliance())
+                    telemetryM.addData("RED Alliance", GlobalData.isRedAlliance());
+                else if (GlobalData.isRedAlliance())
+                    telemetryM.addData("BLUE Alliance", GlobalData.isBlueAlliance());
+                else telemetryM.addData("NO Alliance Selected", "NO Alliance Selected");
+
+                telemetryM.addData("PollenActRPM", f0(pss.getPollenShooterRPM()));
+                telemetryM.addData("NectarActRPM", f0(nss.getNectarShooterRPM()));
+
+                telemetryM.addData("Target Distance Inches", f0(dist));
+                telemetryM.addData("Target Angle Degrees", f0(angle));
+                telemetryM.addData("Odometry Zone", GlobalData.getCurrentOdometryZone());
+                telemetryM.addData("Vision Zone", vss.isInCurrentZone(vss.getFiducialResults()));
+                telemetryM.addData("Vision Tags Seen", vss.getZoneTagsSeen());
+            }
 
             telemetryM.update(telemetry);
 

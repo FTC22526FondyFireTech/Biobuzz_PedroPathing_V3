@@ -70,6 +70,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
             setActiveHiveTargetPose();
             et.reset();
         }
+        //Save robot pose for teleop restoration
         if (GlobalData.autoHasRun) GlobalData.robotPose = getPose();
 
         Drawing.drawRobot(getPose(), GlobalData.robotLook);
@@ -82,6 +83,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
         double tempRads = Math.PI + Math.atan2(targetPose.y() - robotPose.y(), targetPose.x() - robotPose.x());
         return tempRads;
     }
+
     public void setActiveHiveTargetPose() {
         angleToTarget = getAngleToTarget(GlobalData.getActiveHiveTargetPose(), getPose());
 

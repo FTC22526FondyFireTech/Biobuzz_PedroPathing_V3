@@ -76,8 +76,6 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
     private double distancetoTarget;
     private double targetRPMFromDistance;
 
-    public boolean hiveHasFallen = true;
-
     @Override
     public void initialize() {
         super.reset();
@@ -109,7 +107,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         follower.setPose(startPose);
 
         buildPaths();
-        hiveHasFallen = false;
+
 
         schedule(
                 ShootPickupShootPark()

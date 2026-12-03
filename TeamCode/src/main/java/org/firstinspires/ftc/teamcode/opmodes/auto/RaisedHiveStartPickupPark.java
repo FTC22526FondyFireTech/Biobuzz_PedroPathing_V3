@@ -114,6 +114,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
 
         follower.setPose(startPose);
 
+
         buildPaths();
         hiveHasFallen = false;
 
@@ -153,9 +154,13 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
                                 Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
                                 intake.runIntakeSlowCommand())),
 
-                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(7000),
+                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(10000),
 
                 pickup(),
+                intake.stopIntakeCommand(),
+                intake.armUpCommand(),
+                Commands.waitMillis(500),
+
                 Commands.defer(() -> new ConditionalCommand(
                                 park(),
                                 Commands.sequence(
@@ -167,7 +172,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
                                         shoot(),
                                         parkFromStart()),
 
-                                () -> Configurables.hiveHasFallenSim),
+                                () -> !vss.getZoneTagsSeen()),
 
                         Collections.emptyList()));
     }
@@ -186,7 +191,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
                         intake.armDownCommand()),
                 checkSequenceStepCommand(),
                 new WaitCommand(100),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(2000),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
@@ -237,15 +242,18 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
             run();
 
             follower.update();
-            telemetryM.addData("ZoneTagsSeen", vss.getZoneTagsSeen());
-            telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
-            telemetryM.addData("ENDPOSX=Y", parkFromStartPath.endPose().y());
-            telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
-            telemetryM.addData("ROBPOSX", drive.getPose().x());
-            telemetryM.addData("ROBPOSY", drive.getPose().y());
-            telemetryM.addData("ROBPOSH", drive.getPose().heading());
-            telemetryM.addData("DistRem", follower.remainingDistance());
-            telemetryM.addData("PathCompl", follower.completion());
+            telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
+            telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
+            telemetryM.addData("CameraZone", vss.getCurrentTagZone());
+
+//            telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
+//            telemetryM.addData("ENDPOSX=Y", parkFromStartPath.endPose().y());
+//            telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
+//            telemetryM.addData("ROBPOSX", drive.getPose().x());
+//            telemetryM.addData("ROBPOSY", drive.getPose().y());
+//            telemetryM.addData("ROBPOSH", drive.getPose().heading());
+//            telemetryM.addData("DistRem", follower.remainingDistance());
+//            telemetryM.addData("PathCompl", follower.completion());
 
 
             telemetryM.addData("Auto Timer", autoTimer.seconds());
@@ -268,7 +276,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPath = PedroPaths.line(flowerPickupPose, flowerApproachPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
-        parkPath = PedroPaths.line(flowerPickupPose, parkPose);
+        parkPath = PedroPaths.line(flowerApproachPose, parkPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
         parkFromStartPath = PedroPaths.curve(startPose, controlPointPose, parkPoseFromStart);
     }

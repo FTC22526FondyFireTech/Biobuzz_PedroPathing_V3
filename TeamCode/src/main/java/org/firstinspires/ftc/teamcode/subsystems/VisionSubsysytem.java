@@ -54,6 +54,8 @@ public class VisionSubsysytem extends SubsystemBase {
 
     private int currentTagZone;
 
+    public boolean zoneTagsSeen;
+
     public boolean getZoneTagsSeen() {
         return inOdometryZone;
     }

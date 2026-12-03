@@ -33,6 +33,7 @@ import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
 import java.util.Collections;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
  * Used only when partner can score in the initial raised hive.
@@ -170,9 +171,14 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                                                         shoot(),
                                                         Commands.sequence(
                                                                 Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
-                                                                intake.runIntakeSlowCommand())),
+                                                                intake.runIntakeCommand())),
                                                 checkSequenceStepCommand(),
+                                                //  intake.runIntakeCommand(),
+                                                intake.armDownCommand(),
                                                 pickup(),
+                                                //  intake.stopIntakeCommand(),
+                                                intake.armUpCommand(),
+                                                Commands.waitMillis(350),
                                                 moveForSecondShoot(),
                                                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoSecondShootRPM),
                                                 pss.runPollenShooterAtVelocityCommand(),
@@ -183,7 +189,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                                                 parkAfterSecondShoot(),
                                                 checkSequenceStepCommand()),
                                         park(),
-                                        () -> vss.getZoneTagsSeen()),
+                                        () -> vss.zoneTagsSeen),
                                 Collections.emptyList()));
     }
 
@@ -193,20 +199,20 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                 Commands.parallel(
                         checkSequenceStepCommand(),
                         new FollowPathCommand(follower, approachFlowerPath),
-                        intake.runIntakeCommand(),
+                        // intake.runIntakeCommand(),
                         intake.armDownCommand()),
                 checkSequenceStepCommand(),
                 new WaitCommand(100),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new FollowPathCommand(follower, pickupFlowerPath),//.setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new FollowPathCommand(follower, pickupFlowerPath),//.setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new FollowPathCommand(follower, pickupFlowerPath),//.setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new FollowPathCommand(follower, pickupFlowerPath),//.setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 checkSequenceStepCommand());
@@ -224,9 +230,9 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
     public Command moveForSecondShoot() {
         return Commands.sequence(
                 new FollowPathCommand(follower, moveForSecondShootPath),
-                Commands.parallel(
-                        intake.stopIntakeCommand(),
-                        intake.armUpCommand()),
+                //  Commands.parallel(
+                //intake.stopIntakeCommand(),
+                intake.armUpCommand(),
                 checkSequenceStepCommand(),
                 // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
                 // would override the align command's turn. Release the hold first.
@@ -267,6 +273,10 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
                 targetRPMFromDistance = getPollenTargetRPMFromDistance.getPollenRPMFromDistance(distanceToTarget);
 
+                telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
+                telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
+                telemetryM.addData("CameraZone", vss.getCurrentTagZone());
+                telemetryM.addData("PollenRPM", pss.getPollenShooterRPM());
 
                 telemetryM.addData("Auto Timer", autoTimer.seconds());
                 telemetryM.addData("Follower Is Busy", follower.isBusy());
@@ -282,7 +292,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
     public void buildPaths() {
         parkPath = PedroPaths.curve(startPose, parkControlPointPose, parkPose);
-        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose,controlPointPose, startPose);
+        moveForSecondShootPath = PedroPaths.curve(flowerApproachPose, controlPointPose, startPose);
         approachFlowerPath = PedroPaths.curve(startPose, controlPointPose, flowerApproachPose);
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);

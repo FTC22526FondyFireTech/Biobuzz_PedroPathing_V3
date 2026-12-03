@@ -59,7 +59,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
     private VisionSubsysytem vss;
     private Follower follower;
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-    private Pose startPose, flowerApproachPose,
+    private Pose startPose, flowerApproachPose, finalApproachPose,
             parkFromStartControlPointPose, flowerPickupPose, flowerPickupRetractPose, parkPose,
             secondShootIntermediatePose, parkControlPointPose, parkPoseFromStart, secondShootPose,
             controlPointPoseSecondShoot1,
@@ -75,6 +75,8 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
     private int seqStep;
     private double distancetoTarget;
     private double targetRPMFromDistance;
+
+    private boolean tagsSeen;
 
     @Override
     public void initialize() {
@@ -146,9 +148,10 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                                 Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
                                 intake.runIntakeSlowCommand())),
 
-                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(7000),
+                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(10000),
 
                 pickup(),
+
                 Commands.defer(() -> new ConditionalCommand(
                                 Commands.sequence(
                                         Commands.parallel(
@@ -156,19 +159,23 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                                                 intake.armUpCommand()),
                                         Commands.waitMillis(500),
                                         moveForIntermediateSecondShoot(),
+                                        Commands.runOnce(() -> follower.stop()),
                                         Commands.waitMillis(500),
                                         Commands.defer(() ->
                                                 buildAndRunSecondShootPathCommand(), Collections.emptyList()),
                                         shoot(),
                                         parkFromSecondShoot()),
                                 Commands.sequence(
+                                        Commands.parallel(
+                                                intake.stopIntakeCommand(),
+                                                intake.armUpCommand()),
                                         moveForMissedShoot(),
                                         Commands.runOnce(() -> follower.stop()),
                                         //new AlignToPoseCommand(drive),
                                         shoot(),
                                         parkFromStart()),
 
-                                () -> !vss.getZoneTagsSeen()),
+                                () -> !vss.zoneTagsSeen),
 
                         Collections.emptyList()));
     }
@@ -208,8 +215,8 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                         intake.armUpCommand()),
                 Commands.waitMillis(500),
                 // Release Pedro's end-pose hold so it doesn't override the align turn.
-                Commands.runOnce(() -> follower.stop()),
-                new AlignToPoseCommand(drive));
+                Commands.runOnce(() -> follower.stop()));
+        //  new AlignToPoseCommand(drive));
     }
 
     public Command moveForIntermediateSecondShoot() {
@@ -242,13 +249,16 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
 
             follower.update();
 
-            telemetryM.addData("ZoneTagsSeen", vss.getZoneTagsSeen());
-            telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
-            telemetryM.addData("ENDPOSX=Y", parkFromStartPath.endPose().y());
-            telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
-            telemetryM.addData("ROBPOSX", drive.getPose().x());
-            telemetryM.addData("ROBPOSY", drive.getPose().y());
-            telemetryM.addData("ROBPOSH", drive.getPose().heading());
+            telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
+            telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
+            telemetryM.addData("CameraZone", vss.getCurrentTagZone());
+
+//            telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
+//            telemetryM.addData("ENDPOSX=Y", parkFromStartPath.endPose().y());
+//            telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
+//            telemetryM.addData("ROBPOSX", drive.getPose().x());
+//            telemetryM.addData("ROBPOSY", drive.getPose().y());
+//            telemetryM.addData("ROBPOSH", drive.getPose().heading());
             telemetryM.addData("DistRem", follower.remainingDistance());
             telemetryM.addData("PathCompl", follower.completion());
 
@@ -274,9 +284,10 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose, isBlueAlliance);
         parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(14), GlobalData.isBlueAlliance());
         parkPoseFromStart = forAlliance(FieldConstants.redAudienceParkPoseFromStart, isBlueAlliance);
-        secondShootIntermediatePose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
+        secondShootIntermediatePose = forAlliance(FieldConstants.redScoringLoHiveApproachPose, isBlueAlliance);
         secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, isBlueAlliance);
-        parkFromStartControlPointPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
+        parkFromStartControlPointPose = forAlliance(FieldConstants.redAllianceParkfromStartControlPointPose, isBlueAlliance);
+
 
         controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
         scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
@@ -301,23 +312,22 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
         parkFromStartPath = PedroPaths.curve(startPose, parkFromStartControlPointPose, parkPoseFromStart);
-        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose,
-                controlPointPoseSecondShoot1,
-                secondShootIntermediatePose);
+        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose, controlPointPoseSecondShoot1, secondShootIntermediatePose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
 
     }
+
     public Pose getCurrentRobotPose() {
         return drive.getPose();
     }
 
     public Path buildSecondShootPath() {
-        return PedroPaths.curve(getCurrentRobotPose(), scoringWallFlowerApproachControlPointPose, secondShootPose);
+        return PedroPaths.line(getCurrentRobotPose(), secondShootPose);
     }
 
     public Command buildAndRunSecondShootPathCommand() {
         Path temp = buildSecondShootPath();
-        return new FollowPathCommand(follower, temp).setGlobalMaxPower(.25);
+        return new FollowPathCommand(follower, temp).setGlobalMaxPower(.5);
     }
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {

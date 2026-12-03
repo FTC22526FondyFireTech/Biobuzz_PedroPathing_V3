@@ -9,8 +9,8 @@ public class FieldConstants {
 
     public final static double fieldLength = 144;
     public final static double fieldWidth = 144;
-    public final static double robotLength = 18;
-    public final static double robotArmLengthAdder = 6;
+    public final static double robotLength = 17.5;
+    public final static double robotArmLengthAdder = 4;
     public final static double robotWidth = 18;
 
     public final static double flowerApproachClearance = 18;
@@ -36,6 +36,10 @@ public class FieldConstants {
     public static Pose redScoringCornerStartPose =
             factory.of(12, 133, Math.PI / 2);
 
+
+    public static Pose redScoringLoHiveApproachPose =
+            factory.of(redHiveXCenter,
+                    fieldLength - robotLength / 2 - flowerApproachClearance, Math.PI / 2);
 
     //Park poses
     public static Pose redScoringParkPose =
@@ -83,18 +87,18 @@ public class FieldConstants {
 
     //Shoot poses
 
-    public static Pose scoringWallFlowerApproachControlPointPose = factory.of(55, 114, 0);
+    public static Pose scoringWallFlowerApproachControlPointPose = factory.of(61, 101, 0);
 
     // Raised Hive Extended Shoot2 Control Points:
     public static Pose raisedHiveShoot2ControlPointPose1 = factory.of(11, 122, 0);
     public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(61, 89, 0);
 
 
-    public static final Pose redAllianceParkfromStartControlPointPose = factory.of(20, 70, 0);
+    public static final Pose redAllianceParkfromStartControlPointPose = factory.of(14, 38, 0);
     public static final Pose lowHiveStartControlPointPose = factory.of(53, 108, 0);
 
     public static Pose redAllianceWallFlowerApproachPose =
-            factory.of(redAllianceWallFlowerPose.x() + robotArmLengthAdder + flowerApproachClearance,
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder + flowerApproachClearance,
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
     public static Pose redAllianceWallFlowerPickupPose =
@@ -102,7 +106,7 @@ public class FieldConstants {
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
     public static Pose redAllianceWallFlowerPickupRetractPose =
-            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2,
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder + flowerPickupRetractDistance,
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
 

@@ -36,6 +36,7 @@ public class CheckIfOdometryZoneTagsSeen extends CommandBase {
     public void initialize() {
         lookForHiveDown = !lookForHiveUp;
         hmt = new HiveMotionTracker();
+        vss.zoneTagsSeen=false;
     }
 
 
@@ -63,7 +64,7 @@ public class CheckIfOdometryZoneTagsSeen extends CommandBase {
         tagsZone = vss.findZoneFromTags(tagsSeen);
         Y = vss.getGroupTargetPose(fr)[1];
         vss.setInOdometryZone(tagsZone == GlobalData.getCurrentOdometryZone());
-        zoneTagsSeen = vss.getZoneTagsSeen();
+        vss.zoneTagsSeen = vss.getZoneTagsSeen();
 
     }
 
@@ -73,8 +74,8 @@ public class CheckIfOdometryZoneTagsSeen extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return (!fr.isEmpty() && zoneTagsSeen && lookForHiveUp)
-                || (!fr.isEmpty() && !zoneTagsSeen && lookForHiveDown);
+        return (!fr.isEmpty() && vss.zoneTagsSeen && lookForHiveUp)
+                || (!fr.isEmpty() && !vss.zoneTagsSeen && lookForHiveDown);
     }
 
     public void showTelemetry(TelemetryManager telemetryM){

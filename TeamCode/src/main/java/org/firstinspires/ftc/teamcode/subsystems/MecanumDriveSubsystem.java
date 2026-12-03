@@ -66,7 +66,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
     public void periodic() {
         if (follower != null)
             follower.update();
-        if (et.seconds() > .5) {
+        if (et.seconds() > .1) {
             setActiveHiveTargetPose();
             et.reset();
         }

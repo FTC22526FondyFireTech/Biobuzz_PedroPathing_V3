@@ -148,7 +148,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
                                 Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
                                 intake.runIntakeSlowCommand())),
 
-                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(10000),
+                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(7000),
 
                 pickup(),
 
@@ -244,7 +244,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         waitForStart();
         autoTimer.reset();
 
-        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed && autoTimer.seconds() <= 30) {
+        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed) {
             run();
 
             follower.update();

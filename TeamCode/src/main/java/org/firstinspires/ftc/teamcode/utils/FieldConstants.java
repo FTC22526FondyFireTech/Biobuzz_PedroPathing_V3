@@ -44,7 +44,7 @@ public class FieldConstants {
     //Park poses
     public static Pose redScoringParkPose =
             factory.of(loadZoneXWidth,
-                    redLoadZoneYStart + loadZoneYLength,
+                    redLoadZoneYStart + loadZoneYLength - 6,
                     Math.PI / 2);
     public static Pose redScoringLongParkPose =
             factory.of(loadZoneXWidth,
@@ -57,7 +57,7 @@ public class FieldConstants {
 
     public static Pose redAudienceParkPoseFromStart =
             factory.of(loadZoneXWidth,
-                    redLoadZoneYStart,
+                    redLoadZoneYStart - 8,
                     1.5 * Math.PI);
 
 

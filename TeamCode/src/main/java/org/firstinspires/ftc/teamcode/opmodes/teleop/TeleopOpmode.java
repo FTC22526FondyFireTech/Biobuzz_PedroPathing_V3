@@ -90,6 +90,9 @@ public class TeleopOpmode extends CommandOpMode {
     @Override
     public void initialize() {
 
+        drive = new MecanumDriveSubsystem(this.hardwareMap, Pose.zero());
+
+
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
         telemetryM.update(telemetry);
@@ -116,7 +119,6 @@ public class TeleopOpmode extends CommandOpMode {
         driverGamepad = new GamepadEx(gamepad1);
         codriverGamepad = new GamepadEx(gamepad2);
 
-        drive = new MecanumDriveSubsystem(this.hardwareMap, Pose.zero());
 
         drive.setDefaultCommand(new DriveCommand(drive,
                 () -> driverGamepad.getLeftY(),
@@ -264,7 +266,7 @@ public class TeleopOpmode extends CommandOpMode {
                     && !Configurables.showIntakeTelemetry && !Configurables.showVisionTelemetry) {
                 if (GlobalData.isRedAlliance())
                     telemetryM.addData("RED Alliance", GlobalData.isRedAlliance());
-                else if (GlobalData.isRedAlliance())
+                else if (GlobalData.isBlueAlliance())
                     telemetryM.addData("BLUE Alliance", GlobalData.isBlueAlliance());
                 else telemetryM.addData("NO Alliance Selected", "NO Alliance Selected");
 

@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -51,6 +52,7 @@ import java.util.Collections;
  *
  */
 @Autonomous(name = "Raised Hive Start Basic", group = "Auto")
+@Disabled
 public class RaisedHiveStartPickupPark extends CommandOpMode {
 
     private MecanumDriveSubsystem drive;
@@ -154,7 +156,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
                                 Commands.waitMillis(IntakeSubsystem.slowIntakeWait),
                                 intake.runIntakeSlowCommand())),
 
-                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(10000),
+                new CheckIfOdometryZoneTagsSeen(vss, false).withTimeout(5000),
 
                 pickup(),
                 intake.stopIntakeCommand(),
@@ -191,7 +193,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
                         intake.armDownCommand()),
                 checkSequenceStepCommand(),
                 new WaitCommand(100),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(2000),
+                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(1200),
                 new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
@@ -238,7 +240,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
         waitForStart();
         autoTimer.reset();
 
-        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed && autoTimer.seconds() <= 30) {
+        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed) {
             run();
 
             follower.update();

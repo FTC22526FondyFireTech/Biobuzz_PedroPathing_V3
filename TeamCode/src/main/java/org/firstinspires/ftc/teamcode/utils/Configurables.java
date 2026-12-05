@@ -7,7 +7,7 @@ public class Configurables {
 
     public static double flowerPickupRate = 0.5;
     public static double flowerRetractRate = 0.75;
-    public static long flowerPickupTimeout = 1000;
+    public static long flowerPickupTimeout = 750;
     public static long flowerPickupWait = 250;
 
 

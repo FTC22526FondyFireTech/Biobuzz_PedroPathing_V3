@@ -176,10 +176,10 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
                                                 intake.runIntakeCommand(),
                                                 intake.armDownCommand(),
                                                 pickup(),
-                                                intake.stopIntakeCommand(),
                                                 intake.armUpCommand(),
                                                 Commands.waitMillis(350),
                                                 moveForSecondShoot(),
+                                                intake.stopIntakeCommand(),
                                                 pss.setTargetRPMCommand(PollenShooterSubsystem.autoSecondShootRPM),
                                                 pss.runPollenShooterAtVelocityCommand(),
                                                 new WaitUntilCommand(pss::pollenShooterAtSpeed),
@@ -229,18 +229,18 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
     public Command moveForSecondShoot() {
         return Commands.sequence(
-                new FollowPathCommand(follower, moveForSecondShootPath),
+                new FollowPathCommand(follower, moveForSecondShootPath,true).setGlobalMaxPower(.5),
                 //  Commands.parallel(
-                //intake.stopIntakeCommand(),
+                intake.stopIntakeCommand(),
                 intake.armUpCommand(),
-                checkSequenceStepCommand(),
+                checkSequenceStepCommand());
                 // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
                 // would override the align command's turn. Release the hold first.
-                Commands.runOnce(() -> follower.stop()),
-                Commands.waitMillis(500),
-                Commands.defer(() ->
-                                new TurnToCommand(follower, drive.angleToTarget),
-                        Collections.emptyList()));
+             //   Commands.runOnce(() -> follower.stop()),
+            //    Commands.waitMillis(500));
+//                Commands.defer(() ->
+//                                new TurnToCommand(follower, drive.angleToTarget),
+//                        Collections.emptyList()));
 
     }
 
@@ -256,7 +256,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
         initialize();
         waitForStart();
         autoTimer.reset();
-        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed && autoTimer.seconds() <= 30) {
+        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed) {
 
             if (GlobalData.isRedAlliance() || GlobalData.isBlueAlliance()) {
                 run();

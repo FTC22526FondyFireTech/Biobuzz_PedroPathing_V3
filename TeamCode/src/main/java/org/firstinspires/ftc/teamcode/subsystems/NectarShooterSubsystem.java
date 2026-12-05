@@ -38,7 +38,7 @@ public class NectarShooterSubsystem extends SubsystemBase {
 
     public PIDController pidController;
 
-    private double targetRPM = 5400;
+    private double targetRPM = 5200;
     public double maxMotorRPM = 6000;
     public double motorToLoadRatio = .5;
     private double maxShootRPM;

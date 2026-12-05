@@ -42,7 +42,7 @@ import java.util.Locale;
  *
  */
 @Autonomous(name = "Sim Low Hive Start", group = "Sim")
-@Disabled
+//@Disabled
 public class LowHiveStartSim extends CommandOpMode {
 
     private MecanumDriveSubsystemSimulation driveSim;
@@ -218,7 +218,7 @@ public class LowHiveStartSim extends CommandOpMode {
     public Command moveForSecondShoot() {
         return Commands.sequence(
                 Commands.parallel(
-                        new FollowPathCommand(follower, moveForSecondShootPath, false).setGlobalMaxPower(.5).withTimeout(1500),
+                        new FollowPathCommand(follower, moveForSecondShootPath, false).setGlobalMaxPower(.25).withTimeout(1500),
                         checkSequenceStepCommand(),
                         intake.stopIntakeCommand(),
                         intake.armUpCommand()),

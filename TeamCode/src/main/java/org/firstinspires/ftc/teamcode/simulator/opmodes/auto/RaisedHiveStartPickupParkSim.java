@@ -49,8 +49,8 @@ import java.util.Collections;
  *
  *
  */
-@Autonomous(name = "Sim Raised Hive Start Pickup Park", group = "Sim")
-@Disabled
+@Autonomous(name = "Sim Raised Hive Start Basic", group = "Sim")
+//@Disabled
 public class RaisedHiveStartPickupParkSim extends CommandOpMode {
     private MecanumDriveSubsystemSimulation driveSim;
     private IntakeSubsystem intake;

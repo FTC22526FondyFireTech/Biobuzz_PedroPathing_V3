@@ -50,7 +50,7 @@ import java.util.Collections;
  */
 @Autonomous(name = "Sim Raised Hive Start Extended", group = "Sim")
 
-@Disabled
+//@Disabled
 public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
     private MecanumDriveSubsystemSimulation driveSim;
     private IntakeSubsystem intake;
@@ -155,6 +155,8 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
                                                 intake.armUpCommand()),
                                         Commands.waitMillis(500),
                                         moveForIntermediateSecondShoot(),
+                                        Commands.runOnce(() -> follower.stop()),
+                                        checkSequenceStepCommand(),
                                         Commands.waitMillis(500),
                                         Commands.defer(() ->
                                                 buildAndRunSecondShootPathCommand(), Collections.emptyList()),
@@ -282,9 +284,10 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
         flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose, isBlueAlliance);
         parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(14), GlobalData.isBlueAlliance());
         parkPoseFromStart = forAlliance(FieldConstants.redAudienceParkPoseFromStart, isBlueAlliance);
-        secondShootIntermediatePose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
+        secondShootIntermediatePose = forAlliance(FieldConstants.redScoringLoHiveApproachPose, isBlueAlliance);
         secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose, isBlueAlliance);
-        parkFromStartControlPointPose = forAlliance(FieldConstants.scoringWallFlowerApproachPose, isBlueAlliance);
+        parkFromStartControlPointPose = forAlliance(FieldConstants.redAllianceParkfromStartControlPointPose, isBlueAlliance);
+
 
         controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
         scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
@@ -299,6 +302,7 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
                 ? FieldConstants.toBlueXY(FieldConstants.lowHiveStartControlPointPose)
                 : FieldConstants.lowHiveStartControlPointPose;
 
+
     }
 
     public void buildPaths() {
@@ -308,9 +312,7 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
         parkFromStartPath = PedroPaths.curve(startPose, parkFromStartControlPointPose, parkPoseFromStart);
-        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose,
-                controlPointPoseSecondShoot1,
-                secondShootIntermediatePose);
+        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose, controlPointPoseSecondShoot1, secondShootIntermediatePose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
 
     }
@@ -320,13 +322,14 @@ public class RaisedHiveStartPickupShootParkSim extends CommandOpMode {
     }
 
     public Path buildSecondShootPath() {
-        return PedroPaths.curve(getCurrentRobotPose(), scoringWallFlowerApproachControlPointPose, secondShootPose);
+        return PedroPaths.line(getCurrentRobotPose(), secondShootPose);
     }
 
     public Command buildAndRunSecondShootPathCommand() {
         Path temp = buildSecondShootPath();
-        return new FollowPathCommand(follower, temp).setGlobalMaxPower(.25);
+        return new FollowPathCommand(follower, temp).setGlobalMaxPower(.5);
     }
+
 
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {

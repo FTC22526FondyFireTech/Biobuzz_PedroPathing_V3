@@ -94,7 +94,7 @@ public class FieldConstants {
     public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(61, 89, 0);
 
 
-    public static final Pose redAllianceParkfromStartControlPointPose = factory.of(14, 38, 0);
+    public static final Pose redAllianceParkfromStartControlPointPose = factory.of(20, 36, 0);
     public static final Pose lowHiveStartControlPointPose = factory.of(53, 108, 0);
 
     public static Pose redAllianceWallFlowerApproachPose =

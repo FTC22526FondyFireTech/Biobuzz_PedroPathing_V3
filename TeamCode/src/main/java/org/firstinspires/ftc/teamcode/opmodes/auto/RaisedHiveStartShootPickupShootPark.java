@@ -290,6 +290,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
 
 
         controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
+
         scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
                 ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerApproachControlPointPose)
                 : FieldConstants.scoringWallFlowerApproachControlPointPose;
@@ -314,7 +315,6 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
         parkFromStartPath = PedroPaths.curve(startPose, parkFromStartControlPointPose, parkPoseFromStart);
         moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose, controlPointPoseSecondShoot1, secondShootIntermediatePose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
-
     }
 
     public Pose getCurrentRobotPose() {

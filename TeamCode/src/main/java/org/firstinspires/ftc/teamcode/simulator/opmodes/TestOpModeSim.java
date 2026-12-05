@@ -30,9 +30,9 @@ import java.util.Collections;
 import java.util.Locale;
 
 //@Autonomous(name = "Blank")
-@Disabled
-@TeleOp(name = "TestOpMode", group = "Sim")
 
+@TeleOp(name = "TestOpMode", group = "Sim")
+@Disabled
 public class TestOpModeSim extends CommandOpMode {
 
     TelemetryManager telemetryM;

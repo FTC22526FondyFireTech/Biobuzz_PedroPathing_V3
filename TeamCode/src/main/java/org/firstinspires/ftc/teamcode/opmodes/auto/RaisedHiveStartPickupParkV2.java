@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.utils.GlobalData;
 import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
 import java.util.Collections;
+import java.util.Locale;
 
 /*
  * {@link MecanumDriveSubsystemSimulation} instead of real hardware - no robot required.
@@ -73,7 +74,19 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
     private int seqStep;
 
-    //  public boolean hiveHasFallen = true;
+    static String f3(double v) {
+        return String.format(Locale.US, "%.3f", v);
+    }
+
+    static String f1(double v) {
+        return String.format(Locale.US, "%.1f", v);
+    }
+
+    static String f0(double v) {
+        return String.format(Locale.US, "%.0f", v);
+    }
+
+
 
     @Override
     public void initialize() {
@@ -231,7 +244,7 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootPollenCommand();
+        return ac.autoShootCommand();
     }
 
 
@@ -252,26 +265,27 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
             follower.update();
 
+            telemetryM.addData("Alliance", GlobalData.getAlliance());
             telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
+            telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
+
+            telemetryM.addData("Pollen RPM", f0(pss.getPollenShooterRPM()));
             telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
 
             telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
             telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
             telemetryM.addData("CameraZone", vss.getCurrentTagZone());
 
-            telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
-            telemetryM.addData("ENDPOSY", parkFromStartPath.endPose().y());
-            telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
-            telemetryM.addData("ROBPOSX", drive.getPose().x());
-            telemetryM.addData("ROBPOSY", drive.getPose().y());
-            telemetryM.addData("ROBPOSH", drive.getPose().heading());
+            telemetryM.addData("Alliance", GlobalData.getAlliance());
+            telemetryM.addData("RobPosX", drive.getPose().x());
+            telemetryM.addData("RobPosY", drive.getPose().y());
+            telemetryM.addData("RobPosH", drive.getPose().heading());
             telemetryM.addData("DistRem", follower.remainingDistance());
-            telemetryM.addData("PathCompl", follower.completion());
+            telemetryM.addData("PathComplete", follower.completion());
 
             telemetryM.addData("Follower Is Busy", follower.isBusy());
             telemetryM.addData("Intake Running", intake.intakeRunning);
             telemetryM.addData("Intake Arm Down", intake.getArmPosition() == IntakeSubsystem.downPosition);
-
 
             telemetryM.update(telemetry);
         }

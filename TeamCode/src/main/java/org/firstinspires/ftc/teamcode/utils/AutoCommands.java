@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.utils;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.Commands;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
@@ -20,11 +21,21 @@ public class AutoCommands {
 
     private final double startShootRPM = 5000;
 
+    private boolean useSingleShoot = true;
+
 
     public AutoCommands(MecanumDriveSubsystem drive, PollenShooterSubsystem pss, NectarShooterSubsystem nss) {
         this.drive = drive;
         this.pss = pss;
         this.nss = nss;
+    }
+
+    public Command autoShootCommand() {
+        return
+                new ConditionalCommand(
+                        autoSingleShootPollenCommand(),
+                        autoShootPollenCommand(),
+                        () -> useSingleShoot);
     }
 
     public Command autoShootPollenCommand() {
@@ -35,7 +46,7 @@ public class AutoCommands {
                 pss.stopPollenShooterCommand());
     }
 
-    public Command autoSingleShootPollenCommand(){
+    public Command autoSingleShootPollenCommand() {
         return Commands.sequence(
                 singleShootFourPollenCommand(),
                 pss.stopPollenShooterCommand());

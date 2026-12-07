@@ -128,10 +128,12 @@ public class DeviceTestOpmode extends CommandOpMode {
         testGP1.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(intake.armUpCommand());
 
-        testGP1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whileHeld(pss.jogPollenShooterCommand(.75));
+       testGP1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                       .whenPressed(pss.justClearPollenCommand());
+
         testGP1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whileHeld(nss.jogNectarShooterCommand(.25));
+                        .whenPressed(pss.justClearPollenCommand());
+
 
         testGP1.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(

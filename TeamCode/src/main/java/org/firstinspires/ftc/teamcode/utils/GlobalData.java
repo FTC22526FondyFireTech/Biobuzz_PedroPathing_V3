@@ -24,6 +24,16 @@ public class GlobalData {
         robotLook = blueLook;
     }
 
+    public static String getAlliance() {
+        if (isRedAlliance()) {
+            return "Red";
+        } else if (isBlueAlliance()) {
+            return "Blue";
+        } else {
+            return "None";
+        }
+    }
+
     public static void resetAlliances() {
         blueAlliance = false;
         redAlliance = false;

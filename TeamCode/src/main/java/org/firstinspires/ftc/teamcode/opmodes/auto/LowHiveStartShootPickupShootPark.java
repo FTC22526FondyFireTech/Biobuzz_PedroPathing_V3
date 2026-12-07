@@ -231,15 +231,15 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
     public Command moveForSecondShoot() {
         return Commands.sequence(
-                new FollowPathCommand(follower, moveForSecondShootPath,true).setGlobalMaxPower(.5),
+                new FollowPathCommand(follower, moveForSecondShootPath, true).setGlobalMaxPower(.5),
                 //  Commands.parallel(
                 intake.stopIntakeCommand(),
                 intake.armUpCommand(),
                 checkSequenceStepCommand());
-                // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
-                // would override the align command's turn. Release the hold first.
-             //   Commands.runOnce(() -> follower.stop()),
-            //    Commands.waitMillis(500));
+        // Pedro 3 holds the end pose and re-commands the drivetrain every update, which
+        // would override the align command's turn. Release the hold first.
+        //   Commands.runOnce(() -> follower.stop()),
+        //    Commands.waitMillis(500));
 //                Commands.defer(() ->
 //                                new TurnToCommand(follower, drive.angleToTarget),
 //                        Collections.emptyList()));
@@ -248,7 +248,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootPollenCommand();
+        return ac.autoShootCommand();
     }
 
 
@@ -275,19 +275,20 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
                 targetRPMFromDistance = getPollenTargetRPMFromDistance.getPollenRPMFromDistance(distanceToTarget);
 
-
-                telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
+                telemetryM.addData("Alliance", GlobalData.getAlliance());
+                telemetryM.addData("Pollen RPM", f0(pss.getPollenShooterRPM()));
                 telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
 
                 telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
                 telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
                 telemetryM.addData("CameraZone", vss.getCurrentTagZone());
 
-                telemetryM.addData("ROBPOSX", drive.getPose().x());
-                telemetryM.addData("ROBPOSY", drive.getPose().y());
-                telemetryM.addData("ROBPOSH", drive.getPose().heading());
+                telemetryM.addData("Alliance", GlobalData.getAlliance());
+                telemetryM.addData("RobPosX", drive.getPose().x());
+                telemetryM.addData("RobPosY", drive.getPose().y());
+                telemetryM.addData("RobPosH", drive.getPose().heading());
                 telemetryM.addData("DistRem", follower.remainingDistance());
-                telemetryM.addData("PathCompl", follower.completion());
+                telemetryM.addData("PathComplete", follower.completion());
 
                 telemetryM.addData("Follower Is Busy", follower.isBusy());
                 telemetryM.addData("Intake Running", intake.intakeRunning);

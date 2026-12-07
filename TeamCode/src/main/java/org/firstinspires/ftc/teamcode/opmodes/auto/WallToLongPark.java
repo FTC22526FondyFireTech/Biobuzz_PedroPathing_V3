@@ -93,6 +93,8 @@ public class WallToLongPark extends CommandOpMode {
             run();
 
             follower.update();
+
+            telemetryM.addData("Alliance", GlobalData.getAlliance());
             telemetryM.addData("ROBPOSX", drive.getPose().x());
             telemetryM.addData("ROBPOSY", drive.getPose().y());
             telemetryM.addData("ROBPOSH", drive.getPose().heading());

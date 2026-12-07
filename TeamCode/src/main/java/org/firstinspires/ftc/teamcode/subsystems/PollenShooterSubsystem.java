@@ -31,7 +31,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public static double holdPosition = 0.45;
     public static double shootPosition = 0;
     public static double justHoldPosition = 35;
-    public static double justClearPosition = .25;
+    public static double justClearPosition = .15;
     public double cpr;
     public MotorEx pollenShooterMotor;
     private MotorSimulator shooterMotorSim;

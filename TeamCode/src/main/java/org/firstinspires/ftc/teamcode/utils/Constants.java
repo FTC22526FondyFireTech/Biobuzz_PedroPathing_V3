@@ -88,6 +88,22 @@ public class Constants {
                 c.linearBrakeCoefficients.set(Matrix.diag(0.09582705708517975, 0.04009746703518385));
                 c.quadraticBrakeCoefficients.set(Matrix.diag(0.0017115373796200704, 0.002541639045977477));
 
+                /**
+                 * The maximum amount of power the robot can apply in the opposite direction of momentum. Default is 0.2.
+                 * Too high of a value might burn out the control hub and too low of a value might not be able to stop quickly after back-emf is overcome.
+                 */
+
+//                c.maxBrakingPower.set(.25);
+
+                /**
+                 * How much overshooting is allowed when braking. A value of 1 means no bias, while a value greater than 1 means the controller will overshoot the target, and a value lower than 1 means the controller will undershoot the target.
+                 * <p>
+                 * Useful if you do not need to fully brake due to an obstacle that can slow you down.
+                 * Lower number is helpful if you need to ensure you do not overshoot the target.
+                 */
+
+//                c.brakeAggression.set(.95);
+
                 c.maxAchievableForwardVelocity.set(74.4218813005448);
                 c.maxAchievableStrafeVelocity.set(52.986729487675326);
                 c.naturalForwardDeceleration.set(32.8495710346193);

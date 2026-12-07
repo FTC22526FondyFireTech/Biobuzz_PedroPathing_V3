@@ -126,6 +126,8 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
         follower.setPose(startPose);
 
+        follower.hold(startPose);
+
         buildPaths();
 
         schedule(
@@ -159,7 +161,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
                         new CheckIfOdometryZoneTagsSeen(vss, true).withTimeout(20000),
 
-                        Commands.waitMillis(1000),
+                        Commands.waitMillis(100),
 
                         Commands.defer(() -> new ConditionalCommand(
                                         Commands.sequence(
@@ -273,14 +275,23 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
                 targetRPMFromDistance = getPollenTargetRPMFromDistance.getPollenRPMFromDistance(distanceToTarget);
 
+
+                telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
+                telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
+
                 telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
                 telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
                 telemetryM.addData("CameraZone", vss.getCurrentTagZone());
-                telemetryM.addData("PollenRPM", pss.getPollenShooterRPM());
 
-                telemetryM.addData("Auto Timer", autoTimer.seconds());
+                telemetryM.addData("ROBPOSX", drive.getPose().x());
+                telemetryM.addData("ROBPOSY", drive.getPose().y());
+                telemetryM.addData("ROBPOSH", drive.getPose().heading());
+                telemetryM.addData("DistRem", follower.remainingDistance());
+                telemetryM.addData("PathCompl", follower.completion());
+
                 telemetryM.addData("Follower Is Busy", follower.isBusy());
-                telemetryM.addData("SeqStep", seqStep);
+                telemetryM.addData("Intake Running", intake.intakeRunning);
+                telemetryM.addData("Intake Arm Down", intake.getArmPosition() == IntakeSubsystem.downPosition);
 
                 telemetryM.update(telemetry);
             }

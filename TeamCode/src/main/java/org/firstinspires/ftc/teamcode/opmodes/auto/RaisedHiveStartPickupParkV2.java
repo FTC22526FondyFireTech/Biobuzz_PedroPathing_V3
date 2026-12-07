@@ -73,7 +73,7 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
     private int seqStep;
 
-    public boolean hiveHasFallen = true;
+    //  public boolean hiveHasFallen = true;
 
     @Override
     public void initialize() {
@@ -114,9 +114,11 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
         follower.setPose(startPose);
 
+        follower.hold(startPose);
+
 
         buildPaths();
-        hiveHasFallen = false;
+        //    hiveHasFallen = false;
 
         schedule(
                 ShootPickupShootPark()
@@ -249,28 +251,27 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
             run();
 
             follower.update();
+
+            telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
+            telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
+
             telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
             telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
             telemetryM.addData("CameraZone", vss.getCurrentTagZone());
 
             telemetryM.addData("ENDPOSX", parkFromStartPath.endPose().x());
-            telemetryM.addData("ENDPOSX=Y", parkFromStartPath.endPose().y());
+            telemetryM.addData("ENDPOSY", parkFromStartPath.endPose().y());
             telemetryM.addData("ENDPOSH", parkFromStartPath.endPose().heading());
             telemetryM.addData("ROBPOSX", drive.getPose().x());
             telemetryM.addData("ROBPOSY", drive.getPose().y());
             telemetryM.addData("ROBPOSH", drive.getPose().heading());
-//            telemetryM.addData("DistRem", follower.remainingDistance());
+            telemetryM.addData("DistRem", follower.remainingDistance());
             telemetryM.addData("PathCompl", follower.completion());
 
-
-            telemetryM.addData("Auto Timer", autoTimer.seconds());
             telemetryM.addData("Follower Is Busy", follower.isBusy());
-            telemetryM.addData("Shooting", pss.shooterServoTargetPosition == PollenShooterSubsystem.shootPosition);
             telemetryM.addData("Intake Running", intake.intakeRunning);
             telemetryM.addData("Intake Arm Down", intake.getArmPosition() == IntakeSubsystem.downPosition);
-            telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
 
-            telemetryM.addData("SeqStep", seqStep);
 
             telemetryM.update(telemetry);
         }

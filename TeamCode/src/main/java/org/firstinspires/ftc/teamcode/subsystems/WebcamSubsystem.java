@@ -16,7 +16,7 @@ import org.openftc.easyopencv.OpenCvWebcam;
 public class WebcamSubsystem extends SubsystemBase {
     public final OpenCvWebcam webcam;
     private final BiobuzzBallPipeline_1 pipeline = new BiobuzzBallPipeline_1();
-
+public boolean allianceNectarSeen;
     public WebcamSubsystem(HardwareMap hw) {
         webcam = OpenCvCameraFactory.getInstance()
                 .createWebcam(hw.get(WebcamName.class, "Webcam_1"));

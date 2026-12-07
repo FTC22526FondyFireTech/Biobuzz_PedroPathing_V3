@@ -116,6 +116,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
 
         follower.setPose(startPose);
 
+        follower.hold(startPose);
 
         buildPaths();
         hiveHasFallen = false;

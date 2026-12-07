@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.utils.FieldConstants;
 import org.firstinspires.ftc.teamcode.utils.GlobalData;
 import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
-@Autonomous(name = "Wall To Park", group = "Autonomous")
+@Autonomous(name = "Wall To Park", group = "Auto")
 public class WallToPark extends CommandOpMode {
 
     private Follower follower;
@@ -26,8 +26,6 @@ public class WallToPark extends CommandOpMode {
     TelemetryManager telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
     private boolean isBlueAlliance;
     private ElapsedTime autoTimer;
-    //private AutoCommands ac;
-    public boolean hiveHasFallen = true;
     private Pose startPose, parkPose;
 
     private Path park;
@@ -38,7 +36,6 @@ public class WallToPark extends CommandOpMode {
         isBlueAlliance = GlobalData.isBlueAlliance();
 
         drive = new MecanumDriveSubsystem(this.hardwareMap);
-        //ac = new AutoCommands(drive, pss, nss);
 
         GlobalData.autoHasRun = true;
 
@@ -53,8 +50,9 @@ public class WallToPark extends CommandOpMode {
 
         follower.setPose(startPose);
 
+        follower.hold(startPose);
+
         buildPaths();
-        hiveHasFallen = false;
 
         schedule(
                 WallToParkZone()
@@ -89,7 +87,7 @@ public class WallToPark extends CommandOpMode {
         waitForStart();
         autoTimer.reset();
 
-        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed && autoTimer.seconds() <= 30) {
+        while (!isStopRequested() && opModeIsActive() && GlobalData.allianceIsConfirmed) {
             run();
 
             follower.update();

@@ -78,7 +78,7 @@ public class RaisedHiveStartPickupParkSim extends CommandOpMode {
     public void initialize() {
         super.reset();
         isBlueAlliance = GlobalData.isBlueAlliance();
-
+        Configurables.doSimulation=true;
 
         driveSim = new MecanumDriveSubsystemSimulation(this);
 
@@ -183,7 +183,7 @@ public class RaisedHiveStartPickupParkSim extends CommandOpMode {
                 new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
                 new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+                new FollowPathCommand(follower, retractFlowerPath,true).setGlobalMaxPower(Configurables.flowerRetractRate),
                 checkSequenceStepCommand());
     }
 
@@ -262,7 +262,7 @@ public class RaisedHiveStartPickupParkSim extends CommandOpMode {
         pickupFlowerPath = PedroPaths.line(flowerApproachPose, flowerPickupPose);
         retractFlowerPath = PedroPaths.line(flowerPickupPose, flowerApproachPose);
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
-        parkPath = PedroPaths.line(flowerPickupPose, parkPose);
+        parkPath = PedroPaths.line(flowerApproachPose, parkPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
         parkFromStartPath = PedroPaths.curve(startPose, controlPointPose, parkPoseFromStart);
     }

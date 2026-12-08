@@ -172,8 +172,10 @@ public class TeleopOpmode extends CommandOpMode {
                                         vss,
                                         () -> gamepad1.left_stick_y,
                                         () -> -gamepad1.left_stick_x),
-                                pss.runPollenShooterAtVelocityCommand(),
-                                nss.runNectarShooterAtVelocityCommand(),
+                                Commands.sequence(
+                                        pss.runPollenShooterAtVelocityCommand(),
+                                        Commands.waitMillis(250),
+                                        nss.runNectarShooterAtVelocityCommand()),
                                 Commands.none()));
 
         // driver: right trigger should be run shooter
@@ -181,7 +183,6 @@ public class TeleopOpmode extends CommandOpMode {
                         Commands.parallel(
                                 pss.shootPollenCommand(),
                                 nss.shootNectarCommand()))
-
                 .whenInactive(
                         Commands.parallel(
                                 pss.holdPollenCommand(),
@@ -264,14 +265,18 @@ public class TeleopOpmode extends CommandOpMode {
 
             if (!Configurables.showDriveTelemetry && !Configurables.showPollenTelemetry && !Configurables.showNectarTelemetry
                     && !Configurables.showIntakeTelemetry && !Configurables.showVisionTelemetry) {
-                if (GlobalData.isRedAlliance())
-                    telemetryM.addData("RED Alliance", GlobalData.isRedAlliance());
-                else if (GlobalData.isBlueAlliance())
-                    telemetryM.addData("BLUE Alliance", GlobalData.isBlueAlliance());
-                else telemetryM.addData("NO Alliance Selected", "NO Alliance Selected");
 
+
+                telemetryM.addData("Alliance", GlobalData.getAlliance());
+
+                double batteryVolts = pss.getBatteryVoltage();
+
+                telemetryM.addData("Battery Volts", f1(batteryVolts));
                 telemetryM.addData("PollenActRPM", f0(pss.getPollenShooterRPM()));
+                telemetryM.addData("Pollen Amps", f1(pss.getPollenCurrent()));
+
                 telemetryM.addData("NectarActRPM", f0(nss.getNectarShooterRPM()));
+                telemetryM.addData("Nectar Amps", f1(nss.getNectarCurrent()));
 
                 telemetryM.addData("Target Distance Inches", f0(dist));
                 telemetryM.addData("Target Angle Degrees", f0(angle));

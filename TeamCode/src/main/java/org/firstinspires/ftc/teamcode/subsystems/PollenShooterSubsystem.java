@@ -4,6 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.Commands;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -30,7 +31,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
 
     public static double holdPosition = 0.45;
     public static double shootPosition = 0;
-    public static double justHoldPosition = 35;
+    public static double justHoldPosition = .35;
     public static double justClearPosition = .15;
     public double cpr;
     public MotorEx pollenShooterMotor;
@@ -38,6 +39,10 @@ public class PollenShooterSubsystem extends SubsystemBase {
 
     public static long shootDelayms = 250;
     public static long holdDelayms = 1000;
+
+    public static long autoShootFourTime = 2500;
+
+    public static boolean usePollenSingleShoot = true;
 
     private boolean direction;
     public PIDController pidController;
@@ -79,6 +84,8 @@ public class PollenShooterSubsystem extends SubsystemBase {
     }
 
 
+    VoltageSensor batteryVoltageSensor;
+
     public PollenShooterSubsystem(HardwareMap hardwareMap) {
         // specifying motor allows top rpm tp be read from motor
         if (!Configurables.doSimulation) {
@@ -98,7 +105,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
         }
 
         pidController = new PIDController(pollenShooterKp, pollenShooterKi, pollenShooterKd);
-
+        batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         //distance in inches, speeds in RPM
         pollenSpeeds = new InterpLUT() {
@@ -118,6 +125,10 @@ public class PollenShooterSubsystem extends SubsystemBase {
         };
         pollenSpeeds.createLUT();
 
+    }
+
+    public double getBatteryVoltage() {
+        return batteryVoltageSensor.getVoltage();
     }
 
     public void setVelocityCoefficients() {

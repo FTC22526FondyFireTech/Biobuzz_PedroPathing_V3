@@ -21,8 +21,6 @@ public class AutoCommands {
 
     private final double startShootRPM = 5000;
 
-    private boolean useSingleShoot = true;
-
 
     public AutoCommands(MecanumDriveSubsystem drive, PollenShooterSubsystem pss, NectarShooterSubsystem nss) {
         this.drive = drive;
@@ -33,20 +31,20 @@ public class AutoCommands {
     public Command autoShootCommand() {
         return
                 new ConditionalCommand(
-                        autoSingleShootPollenCommand(),
-                        autoShootPollenCommand(),
-                        () -> useSingleShoot);
+                        autoSingleShootFourPollenCommand(),
+                        autoContinuousShootPollenCommand(),
+                        () -> pss.usePollenSingleShoot);
     }
 
-    public Command autoShootPollenCommand() {
+    public Command autoContinuousShootPollenCommand() {
         return Commands.sequence(
                 pss.shootPollenCommand(),
-                new WaitCommand(3000),
+                new WaitCommand(pss.autoShootFourTime),
                 pss.holdPollenCommand(),
                 pss.stopPollenShooterCommand());
     }
 
-    public Command autoSingleShootPollenCommand() {
+    public Command autoSingleShootFourPollenCommand() {
         return Commands.sequence(
                 singleShootFourPollenCommand(),
                 pss.stopPollenShooterCommand());

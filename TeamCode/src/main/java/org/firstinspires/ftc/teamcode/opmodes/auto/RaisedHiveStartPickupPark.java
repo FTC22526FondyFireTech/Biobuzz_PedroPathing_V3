@@ -225,7 +225,7 @@ public class RaisedHiveStartPickupPark extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootPollenCommand();
+        return ac.autoShootCommand();
     }
 
 

@@ -16,7 +16,6 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.commands.AlignToPoseCommand;
 import org.firstinspires.ftc.teamcode.commands.CheckIfOdometryZoneTagsSeen;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -226,7 +225,7 @@ public class RaisedHiveStartShootPickupShootPark extends CommandOpMode {
     }
 
     private Command shoot() {
-        return ac.autoShootPollenCommand();
+        return ac.autoContinuousShootPollenCommand();
     }
 
 

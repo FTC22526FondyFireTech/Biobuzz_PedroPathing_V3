@@ -7,6 +7,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Commands;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -37,7 +38,7 @@ public class TestOpModeSim extends CommandOpMode {
 
     TelemetryManager telemetryM;
     GamepadEx driverGamepad;
-
+    VoltageSensor batteryVoltageSensor;
     private Follower follower;
 
     MecanumDriveSubsystemSimulation driveSim;
@@ -75,6 +76,7 @@ public class TestOpModeSim extends CommandOpMode {
 
     @Override
     public void initialize() {
+        batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
 
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -172,6 +174,13 @@ public class TestOpModeSim extends CommandOpMode {
 
             double distToTarget = getDistanceToTarget(GlobalData.getActiveHiveTargetPose(), driveSim.getOdometry().getRobotPose());
             //  pollenShooter.setTargetRPMFromDistance(distToTarget);
+
+            telemetryM.addData("Alliance", GlobalData.getAlliance());
+
+            double batteryVoltage = batteryVoltageSensor.getVoltage();
+
+            telemetryM.addData("BatteryVoltage", f1(batteryVoltage));
+
             double pollenRPM = pollenShooter.getTargetRPM();
             double nectarRPM = nectarShooter.getTargetRPMFromDistance(distToTarget);
             telemetryM.addData("ENDPOSX", parkFromStart.endPose().x());

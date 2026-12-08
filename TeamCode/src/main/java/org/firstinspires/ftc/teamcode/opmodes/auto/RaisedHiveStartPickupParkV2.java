@@ -265,18 +265,18 @@ public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
             follower.update();
 
+            double batteryVolts = pss.getBatteryVoltage();
+
+            telemetryM.addData("Battery Volts", f1(batteryVolts));
             telemetryM.addData("Alliance", GlobalData.getAlliance());
             telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
             telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
 
-            telemetryM.addData("Pollen RPM", f0(pss.getPollenShooterRPM()));
-            telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
 
             telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
             telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
             telemetryM.addData("CameraZone", vss.getCurrentTagZone());
 
-            telemetryM.addData("Alliance", GlobalData.getAlliance());
             telemetryM.addData("RobPosX", drive.getPose().x());
             telemetryM.addData("RobPosY", drive.getPose().y());
             telemetryM.addData("RobPosH", drive.getPose().heading());

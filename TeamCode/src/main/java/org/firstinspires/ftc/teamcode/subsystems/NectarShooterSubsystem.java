@@ -28,7 +28,7 @@ public class NectarShooterSubsystem extends SubsystemBase {
     public static double holdPosition = 0;
     public static double shootPosition = .5;
 
-    public static long shootDelayms = 250;
+    public static long shootDelayMs = 250;
 
     public double cpr = 28;
     public MotorEx nectarShooterMotor;
@@ -240,7 +240,7 @@ public class NectarShooterSubsystem extends SubsystemBase {
     public Command shootOneNectarCommand() {
         return Commands.sequence(
                 shootNectarCommand(),
-                Commands.waitMillis(shootDelayms),
+                Commands.waitMillis(shootDelayMs),
                 holdNectarCommand());
     }
 

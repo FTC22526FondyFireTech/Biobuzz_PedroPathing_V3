@@ -28,7 +28,7 @@ public class AutoCommands {
         this.nss = nss;
     }
 
-    public Command autoShootCommand() {
+    public Command autoShootPollenCommand() {
         return
                 new ConditionalCommand(
                         autoSingleShootFourPollenCommand(),
@@ -57,6 +57,39 @@ public class AutoCommands {
                 pss.shootOnePollenCommand(),
                 pss.shootOnePollenCommand());
     }
+
+
+
+    public Command autoShootNectarCommand() {
+        return
+                new ConditionalCommand(
+                        autoSingleShootFourNectarCommand(),
+                        autoContinuousShootNectarCommand(),
+                        () -> nss.useNectarSingleShoot);
+    }
+
+    public Command autoContinuousShootNectarCommand() {
+        return Commands.sequence(
+                nss.shootNectarCommand(),
+                new WaitCommand(nss.autoShootFourTime),
+                nss.holdNectarCommand(),
+                nss.stopNectarShooterCommand());
+    }
+
+    public Command autoSingleShootFourNectarCommand() {
+        return Commands.sequence(
+                singleShootFourNectarCommand(),
+                nss.stopNectarShooterCommand());
+    }
+
+    public Command singleShootFourNectarCommand() {
+        return Commands.sequence(
+                nss.shootOneNectarCommand(),
+                nss.shootOneNectarCommand(),
+                nss.shootOneNectarCommand(),
+                nss.shootOneNectarCommand());
+    }
+
 
     public double getDistanceToTarget(Pose targetPose, Pose robotPose) {
         double XDiff = targetPose.x() - robotPose.x();

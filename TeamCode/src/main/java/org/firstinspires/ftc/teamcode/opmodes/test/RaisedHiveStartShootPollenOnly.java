@@ -4,31 +4,23 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Commands;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.commands.AlignToPoseCommand;
-import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PollenShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsysytem;
 import org.firstinspires.ftc.teamcode.utils.AutoCommands;
-import org.firstinspires.ftc.teamcode.utils.Configurables;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.FieldConstants;
 import org.firstinspires.ftc.teamcode.utils.GlobalData;
-import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
 import java.util.Locale;
 
@@ -50,9 +42,9 @@ import java.util.Locale;
  *
  *
  */
-@Autonomous(name = "Raised Hive Start Shoot Only", group = "Test")
+@Autonomous(name = "Raised Hive Start Shoot Pollen Only", group = "Test")
 //@Disabled
-public class RaisedHiveStartShootOnly extends CommandOpMode {
+public class RaisedHiveStartShootPollenOnly extends CommandOpMode {
 
     private MecanumDriveSubsystem drive;
     private IntakeSubsystem intake;
@@ -163,7 +155,7 @@ public class RaisedHiveStartShootOnly extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootCommand();
+        return ac.autoShootPollenCommand();
     }
 
 

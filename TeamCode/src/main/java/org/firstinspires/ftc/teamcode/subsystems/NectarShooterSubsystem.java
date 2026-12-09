@@ -28,8 +28,14 @@ public class NectarShooterSubsystem extends SubsystemBase {
     public static double holdPosition = 0;
     public static double shootPosition = .5;
 
+    public static double justHoldPosition = .35;
+    public static double justClearPosition = .15;
     public static long shootDelayMs = 250;
+    public static long holdDelayMs = 1000;
 
+    public static long autoShootFourTime = 2500;
+
+    public static boolean useNectarSingleShoot = true;
     public double cpr = 28;
     public MotorEx nectarShooterMotor;
     private MotorSimulator shooterMotorSim;
@@ -38,7 +44,7 @@ public class NectarShooterSubsystem extends SubsystemBase {
 
     public PIDController pidController;
 
-    private double targetRPM = 5200;
+    public double targetRPM = 5200;
     public double maxMotorRPM = 6000;
     public double motorToLoadRatio = .5;
     private double maxShootRPM;
@@ -236,6 +242,23 @@ public class NectarShooterSubsystem extends SubsystemBase {
     public Command holdNectarCommand() {
         return Commands.runOnce(() -> positionNectarShooter(holdPosition));
     }
+
+
+    public Command justClearNectarCommand() {
+        return Commands.runOnce(() -> positionNectarShooter(justClearPosition));
+    }
+    public Command justHoldNectarCommand() {
+        return Commands.runOnce(() -> positionNectarShooter(justHoldPosition));
+    }
+
+    public Command shootOnePollenCommand() {
+        return Commands.sequence(
+                justClearNectarCommand(),
+                Commands.waitMillis(shootDelayMs),
+                justHoldNectarCommand(),
+                Commands.waitMillis(PollenShooterSubsystem.holdDelayMs));
+    }
+
 
     public Command shootOneNectarCommand() {
         return Commands.sequence(

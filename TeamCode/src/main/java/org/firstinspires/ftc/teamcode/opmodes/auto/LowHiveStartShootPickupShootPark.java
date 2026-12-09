@@ -17,7 +17,6 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.CheckIfOdometryZoneTagsSeen;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
-import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
@@ -33,7 +32,6 @@ import org.firstinspires.ftc.teamcode.utils.PedroPaths;
 
 import java.util.Collections;
 import java.util.Locale;
-import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
  * Used only when partner can score in the initial raised hive.
@@ -248,7 +246,7 @@ public class LowHiveStartShootPickupShootPark extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootCommand();
+        return ac.autoShootPollenCommand();
     }
 
 

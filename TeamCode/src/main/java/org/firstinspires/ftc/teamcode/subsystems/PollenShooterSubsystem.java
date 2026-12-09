@@ -37,8 +37,8 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public MotorEx pollenShooterMotor;
     private MotorSimulator shooterMotorSim;
 
-    public static long shootDelayms = 250;
-    public static long holdDelayms = 1000;
+    public static long shootDelayMs = 250;
+    public static long holdDelayMs = 1000;
 
     public static long autoShootFourTime = 2500;
 
@@ -258,9 +258,9 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public Command shootOnePollenCommand() {
         return Commands.sequence(
                 justClearPollenCommand(),
-                Commands.waitMillis(shootDelayms),
+                Commands.waitMillis(shootDelayMs),
                 justHoldPollenCommand(),
-                Commands.waitMillis(PollenShooterSubsystem.holdDelayms));
+                Commands.waitMillis(PollenShooterSubsystem.holdDelayMs));
     }
 
 

@@ -158,12 +158,12 @@ public class TeleopOpmode extends CommandOpMode {
                                 intake.toggleArmPositionCommand()),
                         Collections.emptyList()));
 
-        driverGamepad.getGamepadButton(GamepadKeys.Button.X)
-                .whileHeld(Commands.sequence(
-                        intake.armDownCommand(),
-                        Commands.waitMillis(250),
-                        intake.armFlowerCommand(),
-                        Commands.waitMillis(250)));
+//        driverGamepad.getGamepadButton(GamepadKeys.Button.X)
+//                .whileHeld(Commands.sequence(
+//                        intake.armDownCommand(),
+//                        Commands.waitMillis(250),
+//                        intake.armFlowerCommand(),
+//                        Commands.waitMillis(250)));
 
         // driver: right bumper should be start shooter
         driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -180,10 +180,11 @@ public class TeleopOpmode extends CommandOpMode {
 
 
         // driver: right trigger should be run shooter
-        rightTrigger.whenActive(
-                        Commands.parallel(
-                                pss.shootPollenCommand(),
-                                nss.shootNectarCommand()))
+        rightTrigger.whenActive(pss.shootPollenCommand());
+
+        rightTrigger.and(driverGamepad.getGamepadButton(GamepadKeys.Button.X))
+                .whenActive(
+                        nss.shootNectarCommand())
                 .whenInactive(
                         Commands.parallel(
                                 pss.holdPollenCommand(),

@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Commands;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 @TeleOp(name = "Device Test", group = "Teleop")
-//@Disabled
+@Disabled
 
 public class DeviceTestOpmode extends CommandOpMode {
 
@@ -128,11 +129,19 @@ public class DeviceTestOpmode extends CommandOpMode {
         testGP1.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(intake.armUpCommand());
 
-       testGP1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                       .whenPressed(pss.justClearPollenCommand());
-
+        testGP1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenPressed(Commands.defer(() ->
+                        Commands.parallel(
+                                pss.justClearPollenCommand(),
+                                nss.justClearNectarCommand()), Collections.emptyList()));
         testGP1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                        .whenPressed(pss.justClearPollenCommand());
+                .whenPressed(Commands.defer(() ->
+                        Commands.parallel(
+                                pss.justHoldPollenCommand(),
+                                nss.justHoldNectarCommand()), Collections.emptyList()));
+
+        leftTrigger1.whenActive(Commands.defer(() ->pss.shootOnePollenCommand(), Collections.emptyList()));
+        rightTrigger1.whenActive(nss.shootOneNectarCommand());
 
 
         testGP1.getGamepadButton(GamepadKeys.Button.Y)

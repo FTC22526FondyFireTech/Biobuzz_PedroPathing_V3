@@ -28,8 +28,8 @@ public class NectarShooterSubsystem extends SubsystemBase {
     public static double holdPosition = 0;
     public static double shootPosition = .5;
 
-    public static double justHoldPosition = .35;
-    public static double justClearPosition = .15;
+    public static double justHoldPosition = .1;
+    public static double justClearPosition = .25;
     public static long shootDelayMs = 250;
     public static long holdDelayMs = 1000;
 
@@ -249,14 +249,6 @@ public class NectarShooterSubsystem extends SubsystemBase {
     }
     public Command justHoldNectarCommand() {
         return Commands.runOnce(() -> positionNectarShooter(justHoldPosition));
-    }
-
-    public Command shootOnePollenCommand() {
-        return Commands.sequence(
-                justClearNectarCommand(),
-                Commands.waitMillis(shootDelayMs),
-                justHoldNectarCommand(),
-                Commands.waitMillis(PollenShooterSubsystem.holdDelayMs));
     }
 
 

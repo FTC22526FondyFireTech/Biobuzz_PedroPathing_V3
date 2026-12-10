@@ -25,9 +25,9 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public static double pollenShooterKi = 0;
     public static double pollenShooterKd = 0;
     public static boolean changePollenVelocityCoefficents = false;
-    private double targetRPM = 5000;
-    public static double autoShootRPM = 5000;
-    public static double autoSecondShootRPM = 5000;
+    private double targetRPM = 4750;
+    public static double autoShootRPM = 4750;
+    public static double autoSecondShootRPM = 4750;
 
     public static double holdPosition = 0.45;
     public static double shootPosition = 0;
@@ -37,7 +37,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public MotorEx pollenShooterMotor;
     private MotorSimulator shooterMotorSim;
 
-    public static long shootDelayMs = 250;
+    public static long shootDelayMs = 400;
     public static long holdDelayMs = 1000;
 
     public static long autoShootFourTime = 2500;
@@ -284,6 +284,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
     }
 
     public void showTelemetry(TelemetryManager telemetryM) {
+        telemetryM.addData("SHDLMS",shootDelayMs);
         telemetryM.addData("PollenTargetRPM", f0(getTargetRPM()));
         telemetryM.addData("PollenActualRPM", f0(getPollenShooterRPM()));
         telemetryM.addData("PollenAtSpeed", (pollenShooterAtSpeed()));

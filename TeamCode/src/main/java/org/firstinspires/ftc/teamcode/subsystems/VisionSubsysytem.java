@@ -169,7 +169,7 @@ public class VisionSubsysytem extends SubsystemBase {
                     matches++;
                 }
             }
-            if (matches >= 2) {
+            if (matches >= 3) {
                 return zone;
             }
         }
@@ -192,7 +192,7 @@ public class VisionSubsysytem extends SubsystemBase {
                 matches++;
             }
         }
-        return matches >= 2;
+        return matches >= 3;
     }
 
 

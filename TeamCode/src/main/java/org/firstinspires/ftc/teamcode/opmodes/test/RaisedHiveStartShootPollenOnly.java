@@ -5,6 +5,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -43,7 +44,7 @@ import java.util.Locale;
  *
  */
 @Autonomous(name = "Raised Hive Start Shoot Pollen Only", group = "Test")
-//@Disabled
+@Disabled
 public class RaisedHiveStartShootPollenOnly extends CommandOpMode {
 
     private MecanumDriveSubsystem drive;

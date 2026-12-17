@@ -263,16 +263,7 @@ public class TeleopOpmode extends CommandOpMode {
                                         Collections.emptyList()));
 
 
-//        driverGamepad.getGamepadButton(
-//                        GamepadKeys.Button.X)
-//                .whenPressed(
-//                        Commands.sequence(
-//                                Commands.parallel(
-//                                        nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
-//                                Commands.waitMillis(1000),
-//                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand()),
-//                                Commands.waitMillis(1000),
-//                                Commands.parallel(nss.shootOneNectarCommand(), pss.shootOnePollenCommand())));
+
 
 
         double rpmChange = 10;

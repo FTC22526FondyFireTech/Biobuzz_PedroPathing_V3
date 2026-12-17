@@ -204,12 +204,6 @@ public class TeleopOpmode extends CommandOpMode {
                                 Commands.waitMillis(500),
                                 nss.shootNectarCommand())));
 
-//
-//        rightTrigger.whenInactive(
-//                Commands.parallel(
-//
-//                        pss.holdPollenCommand(),
-//                        nss.holdNectarCommand()));
 
 
         // RIGHT TRIGGER: AUTO-AIM AND SHOOT KEEP PLEASEEEEEEEEEE!

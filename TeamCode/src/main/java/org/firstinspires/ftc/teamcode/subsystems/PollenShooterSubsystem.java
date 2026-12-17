@@ -248,6 +248,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
         return Commands.runOnce(() -> positionPollenShooter(shootPosition));
     }
 
+
     public Command justClearPollenCommand() {
         return Commands.runOnce(() -> positionPollenShooter(justClearPosition));
     }
@@ -261,6 +262,15 @@ public class PollenShooterSubsystem extends SubsystemBase {
                 Commands.waitMillis(shootDelayMs),
                 justHoldPollenCommand(),
                 Commands.waitMillis(PollenShooterSubsystem.holdDelayMs));
+    }
+
+
+    public Command teleopShootOnePollenCommand() {
+        return Commands.sequence(
+                justClearPollenCommand(),
+                Commands.waitMillis(shootDelayMs),
+                justHoldPollenCommand(),
+                Commands.waitMillis(250));
     }
 
 

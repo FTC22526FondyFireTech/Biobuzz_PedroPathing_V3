@@ -53,6 +53,8 @@ public class AlignToPoseCommand extends CommandBase {
     private Pose target;
     private DoubleSupplier forward;
     private DoubleSupplier strafe;
+
+    private boolean autoEnds;
     private final PIDController headingController = new PIDController(kP, kI, kD);
 
     TelemetryManager telemetryM;
@@ -64,18 +66,21 @@ public class AlignToPoseCommand extends CommandBase {
 
         this.forward = forward;
         this.strafe = strafe;
+
+        autoEnds = false;
         addRequirements(drive);
     }
 
     public AlignToPoseCommand(MecanumDriveSubsystem drive) {
         this.drive = drive;
+        autoEnds = true;
         addRequirements(drive);
     }
 
     @Override
     public void initialize() {
-        forward = () -> 0;
-        strafe = () -> 0;
+//        forward = () -> 0;
+//        strafe = () -> 0;
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
         headingController.reset();
@@ -129,7 +134,7 @@ public class AlignToPoseCommand extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return Math.abs(error) <= deadbandRad; // runs while held / until interrupted
+        return  autoEnds && Math.abs(error) <= deadbandRad; // runs while held / until interrupted
     }
 
     /**

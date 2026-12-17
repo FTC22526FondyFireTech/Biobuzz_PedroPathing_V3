@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.commands.AimAtLLTXCommand;
 import org.firstinspires.ftc.teamcode.commands.AlignToPoseCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
+import org.firstinspires.ftc.teamcode.subsystems.AutoAimSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
@@ -47,6 +48,8 @@ public class TeleopOpmode extends CommandOpMode {
     GamepadEx codriverGamepad;
     MecanumDriveSubsystem drive;
     VisionSubsysytem vss;
+
+    AutoAimSubsystem autoAim;
     IntakeSubsystem intake;
 
     PollenShooterSubsystem pss;
@@ -92,6 +95,9 @@ public class TeleopOpmode extends CommandOpMode {
 
         drive = new MecanumDriveSubsystem(this.hardwareMap, Pose.zero());
 
+        autoAim = new AutoAimSubsystem(drive);
+
+        autoAim.setToleranceDegrees(10);
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -120,10 +126,20 @@ public class TeleopOpmode extends CommandOpMode {
         codriverGamepad = new GamepadEx(gamepad2);
 
 
+//        drive.setDefaultCommand(new DriveCommand(drive,
+//                () -> driverGamepad.getLeftY(),
+//                () -> -driverGamepad.getLeftX(),
+//                () -> driverGamepad.getRightX()));
+
+
         drive.setDefaultCommand(new DriveCommand(drive,
                 () -> driverGamepad.getLeftY(),
                 () -> -driverGamepad.getLeftX(),
-                () -> driverGamepad.getRightX()));
+
+                () -> autoAim.isAiming()
+                        ? autoAim.getTurnPower()
+                        : driverGamepad.getRightX()
+        ));
 
         vss = new VisionSubsysytem(this);
 
@@ -166,21 +182,58 @@ public class TeleopOpmode extends CommandOpMode {
 //                        Commands.waitMillis(250)));
 
         // driver: right bumper should be start shooter
-        driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(
-
-//                                new AimAtLLTXCommand(drive,
-//                                        vss,
-//                                        () -> gamepad1.left_stick_y,
-//                                        () -> -gamepad1.left_stick_x),
-                        Commands.parallel(
-                                pss.runPollenShooterAtVelocityCommand(),
-                                //Commands.waitMillis(250),
-                                nss.runNectarShooterAtVelocityCommand()));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(Commands.parallel(
+                        pss.runPollenShooterAtVelocityCommand(),
+                        nss.runNectarShooterAtVelocityCommand()))
+                .whileHeld(Commands.defer(() ->
+                                new AlignToPoseCommand(drive, () -> driverGamepad.getLeftY(), () -> -driverGamepad.getLeftX()),
+                        Collections.emptyList()));
 
 
         // driver: right trigger should be run shooter
-        rightTrigger.whenActive(pss.shootPollenCommand());
+        rightTrigger.whenActive(
+
+                Commands.parallel(
+                        Commands.sequence(
+                                pss.teleopShootOnePollenCommand(),
+                                pss.teleopShootOnePollenCommand(),
+                                pss.teleopShootOnePollenCommand(),
+                                pss.teleopShootOnePollenCommand()),
+
+                        Commands.sequence(
+                                Commands.waitMillis(500),
+                                nss.shootNectarCommand())));
+
+//
+//        rightTrigger.whenInactive(
+//                Commands.parallel(
+//
+//                        pss.holdPollenCommand(),
+//                        nss.holdNectarCommand()));
+
+
+        // RIGHT TRIGGER: AUTO-AIM AND SHOOT KEEP PLEASEEEEEEEEEE!
+
+//        rightTrigger.whenActive(
+//                        Commands.sequence(
+//                                pss.shootPollenCommand(),
+//                                Commands.waitMillis(250),
+//                                nss.shootNectarCommand())
+//
+//        );
+
+
+        rightTrigger.whenInactive(
+
+                Commands.parallel(
+
+                        Commands.runOnce(() -> autoAim.stopAiming()),
+
+                        pss.holdPollenCommand(),
+                        nss.holdNectarCommand()
+                )
+        );
+
 
         rightTrigger.and(driverGamepad.getGamepadButton(GamepadKeys.Button.X))
                 .whenActive(
@@ -194,11 +247,13 @@ public class TeleopOpmode extends CommandOpMode {
         driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(Commands.parallel(
                         pss.stopPollenShooterCommand(),
+                        pss.holdPollenCommand(),
+                        nss.holdNectarCommand(),
                         nss.stopNectarShooterCommand()));
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.B)
                 .whileHeld(Commands.defer(() ->
-                                new AlignToPoseCommand(drive),
+                                new AlignToPoseCommand(drive, () -> driverGamepad.getLeftY(), () -> -driverGamepad.getLeftX()),
                         Collections.emptyList()));
 
 
@@ -244,8 +299,15 @@ public class TeleopOpmode extends CommandOpMode {
 
         waitForStart();
 
+//        while (!isStopRequested() && opModeIsActive()) {
+//            run();
+//
+//            telemetryM.addData("IsBusy", follower.isBusy());
+
         while (!isStopRequested() && opModeIsActive()) {
             run();
+
+            autoAim.update();
 
             telemetryM.addData("IsBusy", follower.isBusy());
 
@@ -271,6 +333,10 @@ public class TeleopOpmode extends CommandOpMode {
 
                 telemetryM.addData("Alliance", GlobalData.getAlliance());
 
+                autoAim = new AutoAimSubsystem(drive);
+
+                autoAim.setTelemetry(telemetry);
+
                 double batteryVolts = pss.getBatteryVoltage();
 
                 telemetryM.addData("Battery Volts", f1(batteryVolts));
@@ -286,6 +352,13 @@ public class TeleopOpmode extends CommandOpMode {
                 telemetryM.addData("Vision Zone", vss.isInCurrentZone(vss.getFiducialResults()));
                 telemetryM.addData("Vision Tags Seen", vss.getZoneTagsSeen());
             }
+
+
+            telemetryM.addData("Auto Aim Active", autoAim.isAiming());
+            telemetryM.addData("Auto Aim Aligned", autoAim.isAimed());
+            telemetryM.addData("Auto Aim Error", f1(autoAim.getHeadingErrorDegrees()));
+            telemetryM.addData("Auto Aim Target", f1(autoAim.getTargetHeadingDegrees()));
+
 
             telemetryM.update(telemetry);
 

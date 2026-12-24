@@ -241,7 +241,7 @@ public class RaisedHiveStartPickupParkWebcam extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoShootPollenCommand();
+        return ac.autoSingleShootFourPollenCommand();
     }
 
 
@@ -268,11 +268,12 @@ public class RaisedHiveStartPickupParkWebcam extends CommandOpMode {
             telemetryM.addData("Alliance", GlobalData.getAlliance());
             telemetryM.addData("Pollen RPM", pss.getPollenShooterRPM());
             telemetryM.addData("PollenAtSpeed", pss.pollenShooterAtSpeed());
+            telemetryM.addData("Nectar Seen", wcs.allianceNectarSeen);
 
 
-            telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
+            //telemetryM.addData("TagsSeen", vss.zoneTagsSeen);
             telemetryM.addData("OdoZone", GlobalData.getCurrentOdometryZone());
-            telemetryM.addData("CameraZone", vss.getCurrentTagZone());
+            //telemetryM.addData("CameraZone", vss.getCurrentTagZone());
 
             telemetryM.addData("RobPosX", drive.getPose().x());
             telemetryM.addData("RobPosY", drive.getPose().y());

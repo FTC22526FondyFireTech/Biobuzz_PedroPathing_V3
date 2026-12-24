@@ -26,7 +26,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
     public static double pollenShooterKd = 0;
     public static boolean changePollenVelocityCoefficents = false;
     private double targetRPM = 4750;
-    public static double autoShootRPM = 4750;
+    public static double autoShootRPM = 4850; //4750
     public static double autoSecondShootRPM = 4750;
 
     public static double holdPosition = 0.45;

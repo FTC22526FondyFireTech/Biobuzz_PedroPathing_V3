@@ -15,7 +15,7 @@ public class FieldConstants {
 
     public final static double flowerApproachClearance = 18;
 
-    public final static double flowerPickupRetractDistance = 5;
+    public final static double flowerPickupRetractDistance = 2.5; //5
     public static double loadZoneYLength = 24;
     public static double loadZoneXWidth = 12;
     public static double redLoadZoneYStart = 96;

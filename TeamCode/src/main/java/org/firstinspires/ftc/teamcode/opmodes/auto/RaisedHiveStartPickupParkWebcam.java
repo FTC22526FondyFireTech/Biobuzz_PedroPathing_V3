@@ -16,6 +16,7 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.CheckAllianceNectarOnFloor;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
+import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
@@ -212,15 +213,22 @@ public class RaisedHiveStartPickupParkWebcam extends CommandOpMode {
                 new WaitCommand(100),
                 new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(1200),
                 new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+                new TurnToCommand(follower, Math.PI - Math.toRadians(10)).withTimeout(500),
+                new WaitCommand(100),
+                new TurnToCommand(follower, Math.PI + Math.toRadians(10)).withTimeout(500),
                 new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
-                new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
-                new WaitCommand(Configurables.flowerPickupWait),
+                new TurnToCommand(follower, Math.PI),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(1200),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
                 new FollowPathCommand(follower, retractFlowerPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 checkSequenceStepCommand());
     }
@@ -241,7 +249,7 @@ public class RaisedHiveStartPickupParkWebcam extends CommandOpMode {
 
 
     private Command shoot() {
-        return ac.autoSingleShootFourPollenCommand();
+        return ac.autoContinuousShootPollenCommand();
     }
 
 

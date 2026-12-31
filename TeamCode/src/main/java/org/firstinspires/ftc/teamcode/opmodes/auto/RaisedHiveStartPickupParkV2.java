@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -51,6 +52,7 @@ import java.util.Locale;
  *
  */
 @Autonomous(name = "Raised Hive Start V2", group = "Auto")
+@Disabled
 public class RaisedHiveStartPickupParkV2 extends CommandOpMode {
 
     private MecanumDriveSubsystem drive;

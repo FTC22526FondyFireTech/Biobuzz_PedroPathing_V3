@@ -15,7 +15,7 @@ public class FieldConstants {
 
     public final static double flowerApproachClearance = 18;
 
-    public final static double flowerPickupRetractDistance = 2.5; //5
+    public final static double flowerPickupRetractDistance = 5; //5
     public static double loadZoneYLength = 24;
     public static double loadZoneXWidth = 12;
     public static double redLoadZoneYStart = 96;
@@ -44,19 +44,19 @@ public class FieldConstants {
     //Park poses
     public static Pose redScoringParkPose =
             factory.of(loadZoneXWidth,
-                    redLoadZoneYStart + loadZoneYLength - 6,
+                    redLoadZoneYStart + loadZoneYLength - 2,
                     Math.PI / 2);
     public static Pose redScoringLongParkPose =
             factory.of(loadZoneXWidth,
                     redLoadZoneYStart,
                     Math.PI / 2);
     public static Pose redAudienceParkPose =
-            factory.of(loadZoneXWidth,
+            factory.of(loadZoneXWidth + 8,
                     redLoadZoneYStart,
                     Math.PI);
 
     public static Pose redAudienceParkPoseFromStart =
-            factory.of(loadZoneXWidth,
+            factory.of(loadZoneXWidth + 8,
                     redLoadZoneYStart - 8,
                     1.5 * Math.PI);
 
@@ -90,19 +90,19 @@ public class FieldConstants {
     public static Pose scoringWallFlowerApproachControlPointPose = factory.of(61, 101, 0);
 
     // Raised Hive Extended Shoot2 Control Points:
-    public static Pose raisedHiveShoot2ControlPointPose1 = factory.of(11, 122, 0);
-    public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(61, 89, 0);
+    public static Pose raisedHiveShoot2ControlPointPose1 = factory.of(39.89, 41, 0);
+    public static Pose raisedHiveShoot2ControlPointPose2 = factory.of(23.33, 119.86, 0);
 
 
     public static final Pose redAllianceParkfromStartControlPointPose = factory.of(20, 36, 0);
-    public static final Pose lowHiveStartControlPointPose = factory.of(53, 108, 0);
+    public static final Pose lowHiveStartControlPointPose = factory.of(62, 108, 0);
 
     public static Pose redAllianceWallFlowerApproachPose =
             factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder + flowerApproachClearance,
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
     public static Pose redAllianceWallFlowerPickupPose =
-            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder,
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder + 4,
                     redAllianceWallFlowerPose.y(),
                     Math.PI);
     public static Pose redAllianceWallFlowerPickupRetractPose =
@@ -116,6 +116,15 @@ public class FieldConstants {
             factory.of(scoringWallFlowerPose.x(),
                     fieldLength - robotLength / 2 - robotArmLengthAdder,
                     Math.PI / 2);
+    public static Pose shimmieOnePose =
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder,
+                    redAllianceWallFlowerPose.y(),
+                    Math.PI - Math.toRadians(20));
+
+    public static Pose shimmieTwoPose =
+            factory.of(redAllianceWallFlowerPose.x() + robotLength / 2 + robotArmLengthAdder,
+                    redAllianceWallFlowerPose.y(),
+                    Math.PI + Math.toRadians(20));
 
     /**
      * BIOBUZZ: blue = red rotated 180° about field center (72,72).

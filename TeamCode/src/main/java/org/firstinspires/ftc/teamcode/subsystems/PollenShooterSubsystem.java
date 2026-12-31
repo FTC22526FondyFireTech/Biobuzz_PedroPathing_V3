@@ -42,7 +42,7 @@ public class PollenShooterSubsystem extends SubsystemBase {
 
     public static long autoShootFourTime = 2500;
 
-    public static boolean usePollenSingleShoot = true;
+    public static boolean usePollenSingleShoot = false;
 
     private boolean direction;
     public PIDController pidController;

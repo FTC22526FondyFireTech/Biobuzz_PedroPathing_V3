@@ -19,6 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.commands.CheckAllianceNectarOnFloor;
 import org.firstinspires.ftc.teamcode.commands.CheckIfOdometryZoneTagsSeen;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
+import org.firstinspires.ftc.teamcode.commands.TurnToCommand;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.NectarShooterSubsystem;
@@ -67,6 +68,7 @@ public class RaisedHiveStartShootPickupShootParkWebcam extends CommandOpMode {
             parkFromStartControlPointPose, flowerPickupPose, flowerPickupRetractPose, parkPose,
             secondShootIntermediatePose, parkControlPointPose, parkPoseFromStart, secondShootPose,
             controlPointPoseSecondShoot1,
+            controlPointPoseSecondShoot2,
             scoringWallFlowerApproachControlPointPose;
     private Path approachFlowerPath, pickupFlowerPath, retractFlowerPickupPath, retractFlowerPath,
             returnToStart, parkFromStartPath, moveToIntermediateSecondShootPath, moveToSecondShootPath, parkAfterSecondShootPath;
@@ -202,16 +204,22 @@ public class RaisedHiveStartShootPickupShootParkWebcam extends CommandOpMode {
                 new WaitCommand(100),
                 new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(1200),
                 new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
-                new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
-                new WaitCommand(Configurables.flowerPickupWait),
-                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
-                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
-                new WaitCommand(Configurables.flowerPickupWait),
+                new TurnToCommand(follower, Math.PI - Math.toRadians(10)).withTimeout(1000),
+                new WaitCommand(250),
+                new TurnToCommand(follower, Math.PI),
                 new FollowPathCommand(follower, retractFlowerPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(1200),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPickupPath).setGlobalMaxPower(Configurables.flowerRetractRate),
+//                new FollowPathCommand(follower, pickupFlowerPath).setGlobalMaxPower(Configurables.flowerPickupRate).withTimeout(Configurables.flowerPickupTimeout),
+//                new WaitCommand(Configurables.flowerPickupWait),
+//                new FollowPathCommand(follower, retractFlowerPath).setGlobalMaxPower(Configurables.flowerRetractRate),
                 checkSequenceStepCommand());
     }
 
@@ -230,11 +238,15 @@ public class RaisedHiveStartShootPickupShootParkWebcam extends CommandOpMode {
     }
 
     public Command moveForIntermediateSecondShoot() {
-        return new FollowPathCommand(follower, moveToIntermediateSecondShootPath, false);
+        return Commands.parallel(
+                new FollowPathCommand(follower, moveToIntermediateSecondShootPath, false),
+                intake.runIntakeCommand());
     }
 
     private Command shoot() {
-        return ac.autoContinuousShootPollenCommand();
+        return Commands.parallel(
+                intake.stopIntakeCommand(),
+                ac.autoContinuousShootPollenCommand());
     }
 
 
@@ -289,17 +301,18 @@ public class RaisedHiveStartShootPickupShootParkWebcam extends CommandOpMode {
 
     public void setPoses() {
         startPose = forAlliance(FieldConstants.redAudienceHiHiveStartPose, isBlueAlliance);
-        flowerApproachPose = forAlliance(FieldConstants.redAllianceWallFlowerApproachPose.withY(44), isBlueAlliance);
-        flowerPickupPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupPose.withY(44), isBlueAlliance);
-        flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose.withY(44), isBlueAlliance);
-        parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(14), GlobalData.isBlueAlliance());
+        flowerApproachPose = forAlliance(FieldConstants.redAllianceWallFlowerApproachPose, isBlueAlliance);
+        flowerPickupPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupPose, isBlueAlliance);
+        flowerPickupRetractPose = forAlliance(FieldConstants.redAllianceWallFlowerPickupRetractPose, isBlueAlliance);
+        parkPose = forAlliance(FieldConstants.redScoringParkPose.withX(19), GlobalData.isBlueAlliance());
         parkPoseFromStart = forAlliance(FieldConstants.redAudienceParkPoseFromStart, isBlueAlliance);
-        secondShootIntermediatePose = forAlliance(FieldConstants.redScoringLoHiveApproachPose.withX(56.5), isBlueAlliance);
-        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose.withX(56.5), isBlueAlliance);
+        secondShootIntermediatePose = forAlliance(FieldConstants.redScoringLoHiveApproachPose.withX(63), isBlueAlliance);
+        secondShootPose = forAlliance(FieldConstants.redScoringLoHiveStartPose.withX(66), isBlueAlliance);
         parkFromStartControlPointPose = forAlliance(FieldConstants.redAllianceParkfromStartControlPointPose, isBlueAlliance);
 
 
         controlPointPoseSecondShoot1 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose1, isBlueAlliance);
+        controlPointPoseSecondShoot2 = forAlliance(FieldConstants.raisedHiveShoot2ControlPointPose2, isBlueAlliance);
 
         scoringWallFlowerApproachControlPointPose = GlobalData.isBlueAlliance()
                 ? FieldConstants.toBlueXY(FieldConstants.scoringWallFlowerApproachControlPointPose)
@@ -323,7 +336,10 @@ public class RaisedHiveStartShootPickupShootParkWebcam extends CommandOpMode {
         retractFlowerPickupPath = PedroPaths.line(flowerPickupPose, flowerPickupRetractPose);
         returnToStart = PedroPaths.line(flowerApproachPose, startPose);
         parkFromStartPath = PedroPaths.curve(startPose, parkFromStartControlPointPose, parkPoseFromStart);
-        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose, controlPointPoseSecondShoot1, secondShootIntermediatePose);
+        moveToIntermediateSecondShootPath = PedroPaths.curve(flowerApproachPose,
+                controlPointPoseSecondShoot1,
+                controlPointPoseSecondShoot2,
+                secondShootIntermediatePose);
         parkAfterSecondShootPath = PedroPaths.curve(secondShootPose, parkControlPointPose, parkPose);
     }
 
